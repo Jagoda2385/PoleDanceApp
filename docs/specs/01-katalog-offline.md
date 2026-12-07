@@ -141,6 +141,13 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - Lista jest alfabetyczna według nazwy w języku interfejsu po `normalize`, żeby „Łódź” stała przy „L”: w wersji PL według nazwy polskiej, w każdej innej według angielskiej (albo polskiej, gdy angielskiej nie ma). Alfabetyczna część kolejności wyszukiwania dostanie tę samą regułę razem z ekranem Szukaj.
 - Zapamiętanie filtrów (kryterium 6) i liczniki w zakładkach należą do ekranu.
 
+### Zapamiętanie filtrów
+
+- Rodzaj, rura i poziom zapisuje `CatalogFilterStore` (DataStore Preferences 1.3.0, plik `settings.preferences_pb` w katalogu aplikacji) przy każdej zmianie filtra.
+- `CatalogViewModel` odczytuje zapisane filtry przed pierwszym wczytaniem listy. Jeśli użytkowniczka zmieni filtr, zanim odczyt się skończy, wygrywa jej wybór.
+- Nieznana wartość w pliku (np. po zmianie nazw w kodzie) liczy się jak brak filtra.
+- Zmiana języka nie zeruje już filtrów. Zakładka wyników na ekranie Szukaj nie jest zapamiętywana.
+
 ## Ekran katalogu
 
 - `CatalogViewModel` trzyma `CatalogUiState` (filtry, wiersze, `isLoading`) jako `StateFlow`. Zmiana filtra od razu ustawia `isLoading`, a do czasu nowych wyników widać poprzednie wiersze. Nowszy filtr anuluje starsze zapytanie.

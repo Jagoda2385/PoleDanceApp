@@ -25,6 +25,7 @@ Aplikacji do pole dance jest kilkanaście, ale żadna z przejrzanych nie ma pols
 
 | Aplikacja | Co oferuje | Model | Wniosek dla nas |
 |---|---|---|---|
+| 7.12.2026 | Zapamiętanie filtrów katalogu w DataStore Preferences (plik `settings.preferences_pb`), zapis przy każdej zmianie, odczyt przed pierwszym wczytaniem listy; wybór użytkowniczki wygrywa ze spóźnionym odczytem; bez zapamiętywania zakładki w Szukaj | DataStore działa w KMP na Androidzie i iOS; trzy pola nie potrzebują tabeli w bazie; ten sam plik przyda się na inne ustawienia |
 | Acrobacy | Własna lista ruchów ze statusami (To-Do, In Progress, Achieved), sesje treningowe, dziennik, obserwowanie znajomych, biblioteka tworzona przez użytkowników | Darmowa + subskrypcja (6,99 USD/mies., 52,99 USD/rok) | Najbliższy konkurent w śledzeniu postępów. Model „zgłoś figurę lub poprawkę” to wzór dla naszego katalogu |
 | That Pole App | 250+ figur, wyszukiwanie po nazwie, trudności i umiejętnościach (np. rozciągnięcie), zdjęcia i filmy static/spin, listy, kolekcje tematyczne pod zajęcia | Freemium | Filtry po wymaganiach warto przejąć |
 | Pole Moves App | Katalog, ulubione, postępy, własne listy, posty z Instagrama przy figurach, statystyki, udostępnianie list kursantkom | Darmowa | Linki do Instagrama zamiast własnych filmów to tani sposób na wideo |

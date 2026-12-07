@@ -9,3 +9,9 @@ actual fun inMemoryCatalogRepository(): CatalogRepository {
     CatalogDatabase.Schema.create(driver)
     return CatalogRepository(driver)
 }
+
+actual fun tempFilePath(name: String): String =
+    java.nio.file.Files
+        .createTempDirectory("poledance")
+        .resolve(name)
+        .toString()

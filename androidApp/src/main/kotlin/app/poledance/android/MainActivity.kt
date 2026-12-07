@@ -10,6 +10,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContent { App((application as PoleDanceApplication).catalogRepository) }
+        val app = application as PoleDanceApplication
+        setContent { App(app.catalogRepository, app.catalogFilterStore) }
     }
 }

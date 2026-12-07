@@ -16,6 +16,7 @@ import androidx.navigation3.ui.NavDisplay
 import app.poledance.data.catalog.CatalogRepository
 import app.poledance.data.catalog.loadBundledCatalog
 import app.poledance.domain.ElementId
+import app.poledance.feature.catalog.CatalogFilterStore
 import app.poledance.feature.catalog.CatalogRoute
 import app.poledance.feature.catalog.CatalogViewModel
 import app.poledance.feature.catalog.ElementRoute
@@ -23,9 +24,12 @@ import app.poledance.feature.catalog.ElementViewModel
 import app.poledance.feature.catalog.SearchRoute
 import app.poledance.feature.catalog.SearchViewModel
 
-/** Korzeń aplikacji; repozytorium tworzy punkt startowy platformy (Android, iOS). */
+/** Korzeń aplikacji; zależności tworzy punkt startowy platformy (Android, iOS), raz na proces. */
 @Composable
-fun App(catalogRepository: CatalogRepository) {
+fun App(
+    catalogRepository: CatalogRepository,
+    catalogFilterStore: CatalogFilterStore,
+) {
     PoleDanceTheme {
         // Wbudowany katalog trafia do bazy przed pierwszym ekranem: przy pierwszym uruchomieniu
         // i po aktualizacji aplikacji z wyższą Rewizją katalogu; w innym razie nic nie robi.
@@ -35,13 +39,16 @@ fun App(catalogRepository: CatalogRepository) {
             catalogReady = true
         }
         if (catalogReady) {
-            Navigation(catalogRepository)
+            Navigation(catalogRepository, catalogFilterStore)
         }
     }
 }
 
 @Composable
-private fun Navigation(catalogRepository: CatalogRepository) {
+private fun Navigation(
+    catalogRepository: CatalogRepository,
+    catalogFilterStore: CatalogFilterStore,
+) {
     val backStack = rememberNavBackStack(screenSaveConfiguration, Screen.Catalog)
     val language = Locale.current.language
     val openElement: (ElementId) -> Unit = { backStack.add(Screen.Element(it.value)) }
@@ -63,7 +70,7 @@ private fun Navigation(catalogRepository: CatalogRepository) {
                         viewModel =
                             viewModel(
                                 key = "catalog-$language",
-                            ) { CatalogViewModel(catalogRepository, language) },
+                            ) { CatalogViewModel(catalogRepository, catalogFilterStore, language) },
                         onSearchClick = { backStack.add(Screen.Search) },
                         onElementClick = openElement,
                     )

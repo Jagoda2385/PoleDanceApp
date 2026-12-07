@@ -24,6 +24,7 @@ data class CatalogUiState(
 /** [language]: język interfejsu (kod ISO, np. „en”), według którego lista jest alfabetyczna. */
 class CatalogViewModel(
     private val repository: CatalogRepository,
+    private val filterStore: CatalogFilterStore,
     private val language: String = "pl",
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(CatalogUiState())
@@ -31,8 +32,15 @@ class CatalogViewModel(
 
     private var query: Job? = null
 
+    /** Czy użytkowniczka sama zmieniła filtr; jeśli tak, spóźniony odczyt zapisanych filtrów go nie nadpisze. */
+    private var userChangedFilter = false
+
     init {
-        applyFilter(CatalogFilter())
+        // Najpierw ostatnie filtry, potem lista: dzięki temu lista nie mruga pełnym katalogiem.
+        viewModelScope.launch {
+            val saved = filterStore.read()
+            if (!userChangedFilter) applyFilter(saved, save = false)
+        }
     }
 
     /** null oznacza „Wszystko”. */
@@ -47,12 +55,18 @@ class CatalogViewModel(
     /** null oznacza wszystkie poziomy. */
     fun selectLevel(level: Int?) = applyFilter(mutableState.value.filter.copy(level = level))
 
-    private fun applyFilter(filter: CatalogFilter) {
+    private fun applyFilter(
+        filter: CatalogFilter,
+        save: Boolean = true,
+    ) {
+        if (save) userChangedFilter = true
         mutableState.update { it.copy(filter = filter, isLoading = true) }
         // Nowszy filtr wygrywa: wynik starszego zapytania nie nadpisze nowszego.
         query?.cancel()
         query =
             viewModelScope.launch {
+                // Zapis przed zapytaniem: gdy lista jest gotowa, filtr jest już w pliku.
+                if (save) filterStore.save(filter)
                 val elements = repository.elements(filter, language)
                 mutableState.update { it.copy(elements = elements, isLoading = false) }
             }

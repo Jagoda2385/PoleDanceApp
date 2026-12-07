@@ -19,3 +19,6 @@ actual fun inMemoryCatalogRepository(): CatalogRepository {
         )
     return CatalogRepository(driver)
 }
+
+actual fun tempFilePath(name: String): String =
+    platform.Foundation.NSTemporaryDirectory() + platform.Foundation.NSUUID().UUIDString() + "-" + name
