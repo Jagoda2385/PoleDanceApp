@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.poledance.domain.ElementId
 import app.poledance.domain.Kind
 import app.poledance.feature.catalog.resources.Res
 import app.poledance.feature.catalog.resources.back_to_catalog
@@ -62,6 +66,7 @@ const val SEARCH_FIELD_TAG = "searchField"
 fun SearchRoute(
     viewModel: SearchViewModel,
     onBack: () -> Unit,
+    onElementClick: (ElementId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
@@ -70,6 +75,7 @@ fun SearchRoute(
         onQueryChange = viewModel::onQueryChange,
         onKindSelected = viewModel::selectKind,
         onBack = onBack,
+        onElementClick = onElementClick,
         modifier = modifier,
     )
 }
@@ -80,6 +86,7 @@ fun SearchScreen(
     onQueryChange: (String) -> Unit,
     onKindSelected: (Kind?) -> Unit,
     onBack: () -> Unit,
+    onElementClick: (ElementId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -101,7 +108,11 @@ fun SearchScreen(
             state.visibleGroups.forEach { group ->
                 item(key = group.heading.toString()) { GroupHeading(group) }
                 items(group.hits, key = { "${group.heading}-${it.element.id.value}" }) { hit ->
-                    ElementRow(hit.element, hit.matchedAlias)
+                    ElementRow(
+                        hit.element,
+                        onClick = { onElementClick(hit.element.id) },
+                        matchedAlias = hit.matchedAlias,
+                    )
                 }
             }
             if (!state.isLoading) {
@@ -124,6 +135,9 @@ private fun SearchField(
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(27.dp)
     val focus = remember { FocusRequester() }
+    // Tekst pola żyje tu (TextFieldState); ViewModel dostaje każdą jego zmianę.
+    val text = rememberTextFieldState(initialText = query)
+    LaunchedEffect(text) { snapshotFlow { text.text.toString() }.collect(onQueryChange) }
     // Ekran otwiera się z klawiaturą, gotowy do pisania.
     LaunchedEffect(Unit) { focus.requestFocus() }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -144,13 +158,12 @@ private fun SearchField(
                 .padding(horizontal = 18.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (query.isEmpty()) {
+            if (text.text.isEmpty()) {
                 Text(stringResource(Res.string.search_placeholder), fontSize = 15.sp, color = colors.onSurfaceVariant)
             }
             BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                singleLine = true,
+                state = text,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = TextStyle(fontSize = 15.sp, color = colors.onSurface),
                 cursorBrush = SolidColor(colors.primary),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag(SEARCH_FIELD_TAG),

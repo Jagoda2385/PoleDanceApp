@@ -10,7 +10,7 @@ import app.poledance.data.catalog.db.CatalogDatabase
  * Wersja schematu catalog.db. Podnieś ją przy każdej zmianie plików .sq; pilnuje tego
  * CatalogSchemaTest, który porównuje schemat z zapisanym wzorcem.
  */
-const val CATALOG_SCHEMA_VERSION = 2L
+const val CATALOG_SCHEMA_VERSION = 3L
 
 /**
  * Schemat catalog.db bez migracji: baza jest tylko kopią wbudowanego katalogu (i później

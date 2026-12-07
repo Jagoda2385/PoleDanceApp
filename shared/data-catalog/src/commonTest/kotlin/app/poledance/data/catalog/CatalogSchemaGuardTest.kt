@@ -46,7 +46,7 @@ class CatalogSchemaGuardTest {
 }
 
 /** Wersja, której odpowiada [EXPECTED_SCHEMA]. */
-private const val EXPECTED_VERSION = 2L
+private const val EXPECTED_VERSION = 3L
 
 private val EXPECTED_SCHEMA =
     listOf(
@@ -55,7 +55,7 @@ private val EXPECTED_SCHEMA =
             "PRIMARY KEY (combo_id, position) )",
         "CREATE INDEX combo_step_element ON combo_step(element_id)",
         "CREATE TABLE element ( id TEXT NOT NULL PRIMARY KEY, kind TEXT NOT NULL, level INTEGER NOT NULL, " +
-            "pole_static INTEGER NOT NULL, pole_spin INTEGER NOT NULL, name_pl TEXT NOT NULL, name_en TEXT )",
+            "pole_static INTEGER NOT NULL, pole_spin INTEGER NOT NULL, name_pl TEXT NOT NULL, name_en TEXT, body TEXT NOT NULL )",
         "CREATE VIRTUAL TABLE search_term USING fts4( element_id TEXT NOT NULL, source TEXT NOT NULL, " +
             "text_normalized TEXT NOT NULL, display_text TEXT NOT NULL, notindexed=element_id, notindexed=source, " +
             "notindexed=display_text )",

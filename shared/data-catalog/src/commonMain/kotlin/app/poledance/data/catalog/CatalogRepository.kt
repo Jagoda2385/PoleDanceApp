@@ -66,6 +66,7 @@ class CatalogRepository(
                     pole_spin = if (Pole.SPIN in element.poles) 1 else 0,
                     name_pl = element.name.pl,
                     name_en = element.name.en,
+                    body = encodeElement(element),
                 )
                 if (element is Combo) {
                     element.steps.forEachIndexed { position, step ->
@@ -96,6 +97,15 @@ class CatalogRepository(
                 .executeAsList()
                 .map { summary(it.id, it.kind, it.level, it.pole_static, it.pole_spin, it.name_pl, it.name_en) }
                 .sortedBy { normalize(it.name.inLanguage(language)) }
+        }
+
+    /** Cały element (z treścią karty) albo null, gdy nie ma go w katalogu. */
+    suspend fun element(id: ElementId): Element? =
+        withContext(Dispatchers.IO) {
+            database.elementQueries
+                .selectBody(id.value)
+                .executeAsOneOrNull()
+                ?.let(::decodeElement)
         }
 
     /** Combo, które mają element w Krokach: każde raz, alfabetycznie w języku interfejsu. */

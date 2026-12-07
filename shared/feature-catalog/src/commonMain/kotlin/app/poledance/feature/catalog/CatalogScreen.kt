@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poledance.data.catalog.CatalogFilter
 import app.poledance.data.catalog.ElementSummary
+import app.poledance.domain.ElementId
 import app.poledance.domain.Kind
 import app.poledance.domain.Pole
 import app.poledance.feature.catalog.resources.Res
@@ -92,6 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 fun CatalogRoute(
     viewModel: CatalogViewModel,
     onSearchClick: () -> Unit,
+    onElementClick: (ElementId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
@@ -101,6 +103,7 @@ fun CatalogRoute(
         onPoleToggled = viewModel::togglePole,
         onLevelSelected = viewModel::selectLevel,
         onSearchClick = onSearchClick,
+        onElementClick = onElementClick,
         modifier = modifier,
     )
 }
@@ -112,6 +115,7 @@ fun CatalogScreen(
     onPoleToggled: (Pole) -> Unit,
     onLevelSelected: (Int?) -> Unit,
     onSearchClick: () -> Unit,
+    onElementClick: (ElementId) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -130,7 +134,7 @@ fun CatalogScreen(
         item { Header(count = state.elements.size, showCount = !state.isLoading) }
         item { KindTabs(selected = state.filter.kind, onSelected = onKindSelected) }
         item { FilterChips(filter = state.filter, onPoleToggled = onPoleToggled, onLevelSelected = onLevelSelected) }
-        items(state.elements, key = { it.id.value }) { ElementRow(it) }
+        items(state.elements, key = { it.id.value }) { ElementRow(it, onClick = { onElementClick(it.id) }) }
         if (!state.isLoading && state.elements.isEmpty()) {
             item { EmptyForFilters() }
         }
@@ -330,6 +334,7 @@ private fun Pill(
 @Composable
 internal fun ElementRow(
     element: ElementSummary,
+    onClick: () -> Unit,
     matchedAlias: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -342,6 +347,7 @@ internal fun ElementRow(
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.outlineVariant, shape)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

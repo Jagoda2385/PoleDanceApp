@@ -8,6 +8,7 @@ import app.poledance.domain.Move
 import app.poledance.domain.Pole
 import app.poledance.domain.Trick
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -18,6 +19,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+// setMain/resetMain są oznaczone jako eksperymentalne w kotlinx-coroutines-test.
+@OptIn(ExperimentalCoroutinesApi::class)
 class CatalogViewModelTest {
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())

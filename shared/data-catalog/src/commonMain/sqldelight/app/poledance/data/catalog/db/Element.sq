@@ -1,5 +1,5 @@
--- Elementy katalogu: tylko pola potrzebne na listach, w wyszukiwaniu i filtrach.
--- Treść kart (Instrukcja, uwagi, Kroki) dojdzie razem z kartami.
+-- Elementy katalogu: kolumny potrzebne na listach, w wyszukiwaniu i filtrach, a w body
+-- cały element w formacie catalog.json (treść karty, tylko do odczytu i zawsze w całości).
 CREATE TABLE element (
     id TEXT NOT NULL PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -7,12 +7,16 @@ CREATE TABLE element (
     pole_static INTEGER NOT NULL,
     pole_spin INTEGER NOT NULL,
     name_pl TEXT NOT NULL,
-    name_en TEXT
+    name_en TEXT,
+    body TEXT NOT NULL
 );
 
 insertElement:
-INSERT INTO element(id, kind, level, pole_static, pole_spin, name_pl, name_en)
-VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO element(id, kind, level, pole_static, pole_spin, name_pl, name_en, body)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+selectBody:
+SELECT body FROM element WHERE id = ?;
 
 -- Kolejność alfabetyczną liczy Kotlin, bo SQL nie zna normalize (np. „Ł” obok „L”).
 filtered:

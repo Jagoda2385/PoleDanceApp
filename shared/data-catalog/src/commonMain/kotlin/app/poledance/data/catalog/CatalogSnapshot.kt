@@ -31,6 +31,13 @@ fun parseCatalog(json: String): CatalogSnapshot {
     )
 }
 
+/** Element w formacie catalog.json: tak trafia do kolumny body w bazie. */
+internal fun encodeElement(element: Element): String =
+    catalogJson.encodeToString(ElementJson.serializer(), element.toJson())
+
+internal fun decodeElement(json: String): Element =
+    catalogJson.decodeFromString(ElementJson.serializer(), json).toDomain()
+
 private val catalogJson = Json { ignoreUnknownKeys = true }
 
 // Klasy formatu pliku: oddzielone od domeny, żeby domena nie zależała od JSON-a.
@@ -81,6 +88,34 @@ private class ElementJson(
 )
 
 private fun TextJson.toDomain() = LocalizedText(pl, en)
+
+private fun LocalizedText.toJson() = TextJson(pl, en)
+
+private fun Element.toJson(): ElementJson {
+    val instructions =
+        when (this) {
+            is Move -> instructions
+            is Trick -> instructions
+            is Transition -> instructions
+            is Combo -> emptyList()
+        }
+    return ElementJson(
+        id = id.value,
+        kind = kind.name,
+        poles = poles.sortedBy { it.ordinal },
+        level = level,
+        name = name.toJson(),
+        aliases = aliases.map { AliasJson(it.text, it.lang) },
+        videoUrl = videoUrl,
+        instructions = instructions.map { it.toJson() },
+        cautions = ((this as? Move)?.cautions ?: (this as? Transition)?.cautions)?.toJson(),
+        spotting = (this as? Trick)?.spotting?.toJson(),
+        fromId = (this as? Transition)?.fromId?.value,
+        toId = (this as? Transition)?.toId?.value,
+        steps = (this as? Combo)?.steps?.map { StepJson(it.value) } ?: emptyList(),
+        tips = (this as? Combo)?.tips?.toJson(),
+    )
+}
 
 private fun ElementJson.toDomain(): Element {
     val id = ElementId(id)

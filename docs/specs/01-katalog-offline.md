@@ -154,7 +154,16 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - Wejście przez pole „Szukaj w katalogu” na górze katalogu; ekran otwiera się z klawiaturą, strzałka albo gest wstecz wraca do katalogu. Nawigacja: Navigation 3, stos ekranów (`Screen.Catalog`, `Screen.Search`) zapisywany przy zamknięciu aplikacji w tle; każdy ekran na stosie ma własne ViewModele.
 - Wyniki zmieniają się przy każdej literze; nowsze zapytanie anuluje starsze. Puste pole nie pokazuje wyników.
 - Grupy: Figury, Tricki, Przejścia, Combo, a potem „Combo z <nazwa>” dla każdej znalezionej Figury, która występuje w combo. Nagłówek ma licznik („Figury · 1”). Zakładka Combo pokazuje też grupy „Combo z …”; pusta zakładka pokazuje „Brak wyników w tej kategorii.”, a na dole zawsze jest „Nie ma tego, czego szukasz?” (bez przycisku, kryterium 13).
-- Test UI (Compose na JVM): wpisanie Aliasu pokazuje element z „Inna nazwa”; otwarcie karty dojdzie razem z kartami.
+- Test UI (Compose na JVM): wpisanie Aliasu pokazuje element z „Inna nazwa”, a dotknięcie wyniku otwiera jego kartę; osobny test karty sprawdza nazwę, Inne nazwy i Instrukcję.
+
+## Karty elementów
+
+- Treść karty jest w kolumnie `body` tabeli `element`: cały element w formacie `catalog.json`, czytany tym samym parserem. Treść jest tylko do odczytu i zawsze pokazywana w całości, więc osobne tabele nic by nie dały; relacje, po których szukamy, mają własne tabele (`combo_step`).
+- Nawigacja: wpis `Screen.Element(id)`; kartę otwiera wiersz w katalogu i w wynikach wyszukiwania, a linki w kartach (Z/Do elementu, Kroki combo, combo z elementem) dokładają kolejną kartę na stos.
+- `ElementViewModel` wczytuje element, powiązane elementy (końce Przejścia, Kroki combo) i combo z tym elementem; brakujący `id` daje stan „nie znaleziono”.
+- Nagłówek: „Rodzaj · Rurka · Poziom 3/6” (liczba, bo słownik nie nazywa poziomów słowami), nazwa, Inne nazwy, „Zobacz film” (otwiera link w systemie).
+- Poza tym kawałkiem: Status nauki, notatka, „Dodaj do listy”, „Dodaj do konspektu”.
+- Kryterium 18: w interfejsie innym niż polski, gdy któryś tekst karty nie ma tłumaczenia, karta pokazuje „Description available in Polish”.
 
 ## Moduły i warstwy
 

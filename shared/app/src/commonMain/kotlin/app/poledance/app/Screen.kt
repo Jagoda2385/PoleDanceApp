@@ -14,6 +14,12 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data object Search : Screen
+
+    /** Karta elementu; id jako tekst, bo wpis na stosie musi dać się zapisać. */
+    @Serializable
+    data class Element(
+        val id: String,
+    ) : Screen
 }
 
 /**
@@ -27,6 +33,7 @@ internal val screenSaveConfiguration =
                 polymorphic(NavKey::class) {
                     subclass(Screen.Catalog::class, Screen.Catalog.serializer())
                     subclass(Screen.Search::class, Screen.Search.serializer())
+                    subclass(Screen.Element::class, Screen.Element.serializer())
                 }
             }
     }

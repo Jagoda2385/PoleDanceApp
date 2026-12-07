@@ -15,8 +15,11 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.poledance.data.catalog.CatalogRepository
 import app.poledance.data.catalog.loadBundledCatalog
+import app.poledance.domain.ElementId
 import app.poledance.feature.catalog.CatalogRoute
 import app.poledance.feature.catalog.CatalogViewModel
+import app.poledance.feature.catalog.ElementRoute
+import app.poledance.feature.catalog.ElementViewModel
 import app.poledance.feature.catalog.SearchRoute
 import app.poledance.feature.catalog.SearchViewModel
 
@@ -41,6 +44,7 @@ fun App(catalogRepository: CatalogRepository) {
 private fun Navigation(catalogRepository: CatalogRepository) {
     val backStack = rememberNavBackStack(screenSaveConfiguration, Screen.Catalog)
     val language = Locale.current.language
+    val openElement: (ElementId) -> Unit = { backStack.add(Screen.Element(it.value)) }
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -61,6 +65,7 @@ private fun Navigation(catalogRepository: CatalogRepository) {
                                 key = "catalog-$language",
                             ) { CatalogViewModel(catalogRepository, language) },
                         onSearchClick = { backStack.add(Screen.Search) },
+                        onElementClick = openElement,
                     )
                 }
                 entry<Screen.Search> {
@@ -70,6 +75,18 @@ private fun Navigation(catalogRepository: CatalogRepository) {
                                 key = "search-$language",
                             ) { SearchViewModel(catalogRepository, language) },
                         onBack = { backStack.removeLastOrNull() },
+                        onElementClick = openElement,
+                    )
+                }
+                entry<Screen.Element> { screen ->
+                    val id = ElementId(screen.id)
+                    ElementRoute(
+                        viewModel =
+                            viewModel(
+                                key = "element-$language",
+                            ) { ElementViewModel(catalogRepository, id, language) },
+                        onBack = { backStack.removeLastOrNull() },
+                        onElementClick = openElement,
                     )
                 }
             },
