@@ -1,0 +1,32 @@
+package app.poledance.app
+
+import androidx.navigation3.runtime.NavKey
+import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
+
+/** Ekrany aplikacji jako wpisy na stosie nawigacji (Navigation 3). */
+@Serializable
+sealed interface Screen : NavKey {
+    @Serializable
+    data object Catalog : Screen
+
+    @Serializable
+    data object Search : Screen
+}
+
+/**
+ * Stos jest zapisywany (np. gdy system zamknie aplikację w tle), więc każdy ekran musi być
+ * zarejestrowany do serializacji; na iOS nie ma refleksji, która znalazłaby je sama.
+ */
+internal val screenSaveConfiguration =
+    SavedStateConfiguration {
+        serializersModule =
+            SerializersModule {
+                polymorphic(NavKey::class) {
+                    subclass(Screen.Catalog::class, Screen.Catalog.serializer())
+                    subclass(Screen.Search::class, Screen.Search.serializer())
+                }
+            }
+    }

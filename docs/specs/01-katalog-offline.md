@@ -131,7 +131,7 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - `normalize(text)`: małe litery, zamiana liter ze znakami diakrytycznymi na litery podstawowe według tabeli (polskie, w tym `ł → l`, oraz popularne akcenty łacińskie, np. „Fouetté”); tabela zamiast dekompozycji Unicode, bo wspólny kod Kotlina jej nie ma, a tabela działa identycznie na każdej platformie, zamiana myślników i znaków interpunkcyjnych na spacje, zwinięcie wielu spacji. Jedna funkcja w module domeny, używana przy budowaniu indeksu i przy zapytaniu.
 - Indeks FTS4 w bazie katalogu (FTS5 nie ma w SQLite wbudowanym w Androida, zob. uzupełnienie ADR 0002): jedna tabela z kolumnami `element_id`, `source` (NAME_PL, NAME_EN, ALIAS), `text_normalized`, `display_text`.
 - Zapytanie: każde słowo po normalizacji staje się prefiksem (`słowo*`), wszystkie słowa muszą wystąpić. Kolejność według kryterium 11 jest liczona w Kotlinie na wynikach z FTS (katalog ma dziesiątki do setek elementów, więc to wystarczy): dokładnie nazwa PL lub EN, początek nazwy, słowo dalej w nazwie, tylko Alias; w obrębie poziomu alfabetycznie według nazwy PL.
-- `CatalogRepository.search(query)` zwraca płaską listę trafień (krótki opis elementu i `matchedAlias`, wypełniony tylko przy trafieniu wyłącznie przez Alias). Grupowanie według Rodzaju robi ekran; grupa „Combo z …” korzysta z osobnej metody `combosWith(elementId)`, wspólnej z kartą Figury.
+- `CatalogRepository.search(query, language)` zwraca płaską listę trafień (krótki opis elementu i `matchedAlias`, wypełniony tylko przy trafieniu wyłącznie przez Alias). Grupowanie według Rodzaju robi `SearchViewModel`; grupa „Combo z …” korzysta z osobnej metody `combosWith(elementId, language)` (tabela `combo_step`: combo, pozycja, element), wspólnej z kartą Figury.
 
 ## Filtry
 
@@ -147,6 +147,13 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - Zależności składa ręcznie moduł `shared/app` (na Androidzie przez `Application`, na iOS w `MainViewController`), bez biblioteki do wstrzykiwania zależności.
 - Teksty interfejsu to zasoby Compose Multiplatform: angielskie domyślne (`values`) i polskie (`values-pl`), z polską odmianą liczebników. Telefon w języku innym niż polski dostaje interfejs i nazwy po angielsku.
 - Motyw: kolory, zaokrąglenia i „szklane” karty z makiet; czcionki z makiet dojdą osobnym krokiem.
+
+## Ekran Szukaj
+
+- Wejście przez pole „Szukaj w katalogu” na górze katalogu; ekran otwiera się z klawiaturą, strzałka albo gest wstecz wraca do katalogu. Nawigacja: Navigation 3, stos ekranów (`Screen.Catalog`, `Screen.Search`) zapisywany przy zamknięciu aplikacji w tle; każdy ekran na stosie ma własne ViewModele.
+- Wyniki zmieniają się przy każdej literze; nowsze zapytanie anuluje starsze. Puste pole nie pokazuje wyników.
+- Grupy: Figury, Tricki, Przejścia, Combo, a potem „Combo z <nazwa>” dla każdej znalezionej Figury, która występuje w combo. Nagłówek ma licznik („Figury · 1”). Zakładka Combo pokazuje też grupy „Combo z …”; pusta zakładka pokazuje „Brak wyników w tej kategorii.”, a na dole zawsze jest „Nie ma tego, czego szukasz?” (bez przycisku, kryterium 13).
+- Test UI (Compose na JVM): wpisanie Aliasu pokazuje element z „Inna nazwa”; otwarcie karty dojdzie razem z kartami.
 
 ## Moduły i warstwy
 

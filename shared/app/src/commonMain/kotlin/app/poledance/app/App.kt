@@ -8,10 +8,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import app.poledance.data.catalog.CatalogRepository
 import app.poledance.data.catalog.loadBundledCatalog
 import app.poledance.feature.catalog.CatalogRoute
 import app.poledance.feature.catalog.CatalogViewModel
+import app.poledance.feature.catalog.SearchRoute
+import app.poledance.feature.catalog.SearchViewModel
 
 /** Korzeń aplikacji; repozytorium tworzy punkt startowy platformy (Android, iOS). */
 @Composable
@@ -25,10 +32,46 @@ fun App(catalogRepository: CatalogRepository) {
             catalogReady = true
         }
         if (catalogReady) {
-            val language = Locale.current.language
-            // Klucz z językiem: po zmianie języka w telefonie powstaje nowy ViewModel, bo stary
-            // przeżyłby odtworzenie ekranu i dalej sortował według poprzedniego języka.
-            CatalogRoute(viewModel(key = "catalog-$language") { CatalogViewModel(catalogRepository, language) })
+            Navigation(catalogRepository)
         }
     }
+}
+
+@Composable
+private fun Navigation(catalogRepository: CatalogRepository) {
+    val backStack = rememberNavBackStack(screenSaveConfiguration, Screen.Catalog)
+    val language = Locale.current.language
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryDecorators =
+            listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                // Każdy ekran na stosie ma własne ViewModele, usuwane razem z nim.
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+        entryProvider =
+            entryProvider {
+                // Klucz z językiem: po zmianie języka w telefonie powstaje nowy ViewModel, bo stary
+                // przeżyłby odtworzenie ekranu i dalej sortował według poprzedniego języka.
+                entry<Screen.Catalog> {
+                    CatalogRoute(
+                        viewModel =
+                            viewModel(
+                                key = "catalog-$language",
+                            ) { CatalogViewModel(catalogRepository, language) },
+                        onSearchClick = { backStack.add(Screen.Search) },
+                    )
+                }
+                entry<Screen.Search> {
+                    SearchRoute(
+                        viewModel =
+                            viewModel(
+                                key = "search-$language",
+                            ) { SearchViewModel(catalogRepository, language) },
+                        onBack = { backStack.removeLastOrNull() },
+                    )
+                }
+            },
+    )
 }

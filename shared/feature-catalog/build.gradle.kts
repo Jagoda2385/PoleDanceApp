@@ -45,6 +45,9 @@ kotlin {
         }
         jvmTest.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
+            // Compose UI tests on the JVM render with the desktop (Skia) backend for this machine.
+            implementation(libs.compose.ui.test)
+            implementation(compose.desktop.currentOs)
         }
         iosTest.dependencies {
             implementation(libs.sqldelight.native.driver)

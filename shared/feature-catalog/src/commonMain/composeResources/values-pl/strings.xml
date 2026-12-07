@@ -25,4 +25,12 @@
     <string name="level_all">Wszystkie poziomy</string>
     <string name="level_of_six">Poziom %1$d/6</string>
     <string name="empty_for_filters">Nic tu nie ma dla tych filtrów.</string>
+    <string name="search_hint">Szukaj w katalogu</string>
+    <string name="search_placeholder">Gemini, Fonji, Fireman spin…</string>
+    <string name="back_to_catalog">Wróć do katalogu</string>
+    <string name="other_name">Inna nazwa: %1$s</string>
+    <string name="group_with_count">%1$s · %2$d</string>
+    <string name="combos_with">Combo z %1$s</string>
+    <string name="no_results_in_tab">Brak wyników w tej kategorii.</string>
+    <string name="not_found">Nie ma tego, czego szukasz?</string>
 </resources>

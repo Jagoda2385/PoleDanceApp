@@ -1,0 +1,22 @@
+-- Kroki combo po kolei; ten sam element może wystąpić w combo wiele razy.
+CREATE TABLE combo_step (
+    combo_id TEXT NOT NULL,
+    position INTEGER NOT NULL,
+    element_id TEXT NOT NULL,
+    PRIMARY KEY (combo_id, position)
+);
+
+-- „Combo z <figura>”: szukamy po elemencie, nie po combo.
+CREATE INDEX combo_step_element ON combo_step(element_id);
+
+insertStep:
+INSERT INTO combo_step(combo_id, position, element_id) VALUES (?, ?, ?);
+
+deleteAll:
+DELETE FROM combo_step;
+
+combosWith:
+SELECT DISTINCT element.*
+FROM combo_step
+JOIN element ON element.id = combo_step.combo_id
+WHERE combo_step.element_id = ?;

@@ -3,6 +3,7 @@ package app.poledance.data.catalog
 import app.cash.sqldelight.db.SqlDriver
 import app.poledance.data.catalog.db.CatalogDatabase
 import app.poledance.data.catalog.db.Search
+import app.poledance.domain.Combo
 import app.poledance.domain.Element
 import app.poledance.domain.ElementId
 import app.poledance.domain.Kind
@@ -54,6 +55,7 @@ class CatalogRepository(
             if (revision <= stored) return@transaction
             // Rewizja to cały katalog: nowa zastępuje poprzednią w całości.
             database.searchTermQueries.deleteAll()
+            database.comboStepQueries.deleteAll()
             database.elementQueries.deleteAll()
             elements.forEach { element ->
                 database.elementQueries.insertElement(
@@ -65,6 +67,11 @@ class CatalogRepository(
                     name_pl = element.name.pl,
                     name_en = element.name.en,
                 )
+                if (element is Combo) {
+                    element.steps.forEachIndexed { position, step ->
+                        database.comboStepQueries.insertStep(element.id.value, position.toLong(), step.value)
+                    }
+                }
                 element.searchTerms().forEach { (source, text) ->
                     database.searchTermQueries.insertTerm(
                         element_id = element.id.value,
@@ -91,7 +98,24 @@ class CatalogRepository(
                 .sortedBy { normalize(it.name.inLanguage(language)) }
         }
 
-    suspend fun search(query: String): List<SearchHit> =
+    /** Combo, które mają element w Krokach: każde raz, alfabetycznie w języku interfejsu. */
+    suspend fun combosWith(
+        elementId: ElementId,
+        language: String = "pl",
+    ): List<ElementSummary> =
+        withContext(Dispatchers.IO) {
+            database.comboStepQueries
+                .combosWith(elementId.value)
+                .executeAsList()
+                .map { summary(it.id, it.kind, it.level, it.pole_static, it.pole_spin, it.name_pl, it.name_en) }
+                .sortedBy { normalize(it.name.inLanguage(language)) }
+        }
+
+    /** Trafienia według kryterium 11; remisy alfabetycznie w języku interfejsu. */
+    suspend fun search(
+        query: String,
+        language: String = "pl",
+    ): List<SearchHit> =
         withContext(Dispatchers.IO) {
             val normalizedQuery = normalize(query)
             val match = normalizedQuery.split(' ').joinToString(" ") { "$it*" }
@@ -101,8 +125,20 @@ class CatalogRepository(
                 // Jeden wiersz na trafioną nazwę lub Alias; element pokazujemy raz.
                 .groupBy { it.id }
                 .values
-                .sortedWith(compareBy({ it.rank(normalizedQuery) }, { normalize(it.first().name_pl) }))
-                .map { it.toHit() }
+                .sortedWith(
+                    compareBy(
+                        { it.rank(normalizedQuery) },
+                        {
+                            normalize(
+                                it
+                                    .first()
+                                    .toSummary()
+                                    .name
+                                    .inLanguage(language),
+                            )
+                        },
+                    ),
+                ).map { it.toHit() }
         }
 }
 

@@ -23,4 +23,12 @@
     <string name="level_all">All levels</string>
     <string name="level_of_six">Level %1$d/6</string>
     <string name="empty_for_filters">Nothing here for these filters.</string>
+    <string name="search_hint">Search the catalog</string>
+    <string name="search_placeholder">Gemini, Fonji, Fireman spin…</string>
+    <string name="back_to_catalog">Back to catalog</string>
+    <string name="other_name">Also called: %1$s</string>
+    <string name="group_with_count">%1$s · %2$d</string>
+    <string name="combos_with">Combos with %1$s</string>
+    <string name="no_results_in_tab">No results in this category.</string>
+    <string name="not_found">Can’t find what you’re looking for?</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -78,8 +79,10 @@ import app.poledance.feature.catalog.resources.level_all
 import app.poledance.feature.catalog.resources.level_filter
 import app.poledance.feature.catalog.resources.level_filter_selected
 import app.poledance.feature.catalog.resources.level_of_six
+import app.poledance.feature.catalog.resources.other_name
 import app.poledance.feature.catalog.resources.pole_spin
 import app.poledance.feature.catalog.resources.pole_static
+import app.poledance.feature.catalog.resources.search_hint
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -88,6 +91,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun CatalogRoute(
     viewModel: CatalogViewModel,
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
@@ -96,6 +100,7 @@ fun CatalogRoute(
         onKindSelected = viewModel::selectKind,
         onPoleToggled = viewModel::togglePole,
         onLevelSelected = viewModel::selectLevel,
+        onSearchClick = onSearchClick,
         modifier = modifier,
     )
 }
@@ -106,6 +111,7 @@ fun CatalogScreen(
     onKindSelected: (Kind?) -> Unit,
     onPoleToggled: (Pole) -> Unit,
     onLevelSelected: (Int?) -> Unit,
+    onSearchClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -120,6 +126,7 @@ fun CatalogScreen(
             ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item { SearchEntry(onClick = onSearchClick) }
         item { Header(count = state.elements.size, showCount = !state.isLoading) }
         item { KindTabs(selected = state.filter.kind, onSelected = onKindSelected) }
         item { FilterChips(filter = state.filter, onPoleToggled = onPoleToggled, onLevelSelected = onLevelSelected) }
@@ -127,6 +134,33 @@ fun CatalogScreen(
         if (!state.isLoading && state.elements.isEmpty()) {
             item { EmptyForFilters() }
         }
+    }
+}
+
+/** Pole „Szukaj w katalogu” na górze katalogu; dotknięcie otwiera ekran Szukaj. */
+@Composable
+private fun SearchEntry(onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(27.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(54.dp)
+            .clip(shape)
+            .background(colors.surface)
+            .border(1.dp, colors.outlineVariant, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(
+            CatalogIcons.Search,
+            contentDescription = null,
+            tint = colors.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(stringResource(Res.string.search_hint), fontSize = 15.sp, color = colors.onSurfaceVariant)
     }
 }
 
@@ -166,7 +200,7 @@ private val kindTabs: List<Pair<Kind?, StringResource>> =
     )
 
 @Composable
-private fun KindTabs(
+internal fun KindTabs(
     selected: Kind?,
     onSelected: (Kind?) -> Unit,
 ) {
@@ -292,18 +326,23 @@ private fun Pill(
     ) { content(if (selected) colors.inverseOnSurface else colors.onSurface) }
 }
 
+/** Wiersz elementu na liście; [matchedAlias] pokazuje „Inna nazwa: …” w wynikach wyszukiwania. */
 @Composable
-private fun ElementRow(element: ElementSummary) {
+internal fun ElementRow(
+    element: ElementSummary,
+    matchedAlias: String? = null,
+) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
     Row(
         Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            // Co najmniej 64 dp jak w makiecie; wiersz z „Inna nazwa” ma trzy linijki i rośnie.
+            .heightIn(min = 64.dp)
             .clip(shape)
             .background(colors.surface)
             .border(1.dp, colors.outlineVariant, shape)
-            .padding(start = 8.dp, end = 14.dp),
+            .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Thumbnail(element.kind)
@@ -316,6 +355,15 @@ private fun ElementRow(element: ElementSummary) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (matchedAlias != null) {
+                Text(
+                    stringResource(Res.string.other_name, matchedAlias),
+                    fontSize = 12.sp,
+                    color = colors.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Text(stringResource(element.kind.label()), fontSize = 12.sp, color = colors.onSurfaceVariant, maxLines = 1)
         }
         Text(stringResource(Res.string.level_of_six, element.level), fontSize = 12.sp, color = colors.onSurfaceVariant)
@@ -381,7 +429,7 @@ private fun EmptyForFilters() {
     }
 }
 
-private fun Kind.label(): StringResource =
+internal fun Kind.label(): StringResource =
     when (this) {
         Kind.MOVE -> Res.string.kind_move
         Kind.TRICK -> Res.string.kind_trick

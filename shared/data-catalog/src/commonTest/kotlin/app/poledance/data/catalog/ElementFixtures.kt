@@ -31,6 +31,7 @@ fun trick(
 
 fun combo(
     id: String,
+    vararg steps: String,
     poles: Set<Pole> = setOf(Pole.STATIC),
     level: Int = 1,
-) = Combo(id = ElementId(id), poles = poles, level = level, name = LocalizedText(id), steps = emptyList())
+) = Combo(id = ElementId(id), poles = poles, level = level, name = LocalizedText(id), steps = steps.map(::ElementId))

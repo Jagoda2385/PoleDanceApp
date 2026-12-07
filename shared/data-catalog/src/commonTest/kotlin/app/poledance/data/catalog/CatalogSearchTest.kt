@@ -93,4 +93,20 @@ class CatalogSearchTest {
                 repository.foundIds("gemini"),
             )
         }
+
+    @Test
+    fun tiesAreAlphabeticalInInterfaceLanguage() =
+        runTest {
+            val repository =
+                repositoryWith(
+                    move("first-in-polish", pl = "Anioł spin", en = "Wing spin"),
+                    move("first-in-english", pl = "Wiatrak spin", en = "Angel spin"),
+                )
+
+            assertEquals(listOf("first-in-polish", "first-in-english"), repository.foundIds("spin"))
+            assertEquals(
+                listOf("first-in-english", "first-in-polish"),
+                repository.search("spin", language = "en").map { it.element.id.value },
+            )
+        }
 }
