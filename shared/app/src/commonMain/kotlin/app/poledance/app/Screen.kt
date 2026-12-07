@@ -9,6 +9,10 @@ import kotlinx.serialization.modules.polymorphic
 /** Ekrany aplikacji jako wpisy na stosie nawigacji (Navigation 3). */
 @Serializable
 sealed interface Screen : NavKey {
+    /** Ekran powitalny, tylko przy pierwszym uruchomieniu. */
+    @Serializable
+    data object Start : Screen
+
     @Serializable
     data object Catalog : Screen
 
@@ -31,6 +35,7 @@ internal val screenSaveConfiguration =
         serializersModule =
             SerializersModule {
                 polymorphic(NavKey::class) {
+                    subclass(Screen.Start::class, Screen.Start.serializer())
                     subclass(Screen.Catalog::class, Screen.Catalog.serializer())
                     subclass(Screen.Search::class, Screen.Search.serializer())
                     subclass(Screen.Element::class, Screen.Element.serializer())

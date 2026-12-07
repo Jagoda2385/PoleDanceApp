@@ -57,4 +57,7 @@
     <string name="tips">Wskazówki</string>
     <string name="description_in_polish">Opis dostępny po polsku</string>
     <string name="element_not_found">Tego elementu nie ma już w katalogu.</string>
+    <string name="start_tagline">Twoja mapa figur\npole dance</string>
+    <string name="start_button">Zaczynamy</string>
+    <string name="start_footer">Bez zakładania konta · działa offline</string>
 </resources>

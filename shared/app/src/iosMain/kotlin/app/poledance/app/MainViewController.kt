@@ -4,6 +4,8 @@ import androidx.compose.ui.window.ComposeUIViewController
 import app.poledance.data.catalog.createCatalogRepository
 import app.poledance.feature.catalog.SETTINGS_FILE_NAME
 import app.poledance.feature.catalog.createCatalogFilterStore
+import app.poledance.feature.catalog.createSettings
+import app.poledance.feature.catalog.createStartStore
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
@@ -14,8 +16,10 @@ import platform.UIKit.UIViewController
 @Suppress("ktlint:standard:function-naming", "FunctionName")
 fun MainViewController(): UIViewController {
     val catalogRepository = createCatalogRepository()
-    val catalogFilterStore = createCatalogFilterStore(applicationSupportPath(SETTINGS_FILE_NAME))
-    return ComposeUIViewController { App(catalogRepository, catalogFilterStore) }
+    val settings = createSettings(applicationSupportPath(SETTINGS_FILE_NAME))
+    val catalogFilterStore = createCatalogFilterStore(settings)
+    val startStore = createStartStore(settings)
+    return ComposeUIViewController { App(catalogRepository, catalogFilterStore, startStore) }
 }
 
 /** Plik w Application Support: dane aplikacji, niewidoczne w aplikacji Pliki. */

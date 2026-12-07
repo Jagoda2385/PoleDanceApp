@@ -5,7 +5,7 @@ Czcionki z makiet, w aplikacji jako zasoby Compose w `src/commonMain/composeReso
 | Plik | Źródło | Zmiany |
 |---|---|---|
 | `dm_sans_regular.ttf`, `dm_sans_medium.ttf`, `dm_sans_semibold.ttf` | [googlefonts/dm-fonts](https://github.com/googlefonts/dm-fonts) `Sans/fonts/ttf/DMSans-{Regular,Medium,SemiBold}.ttf`, commit `4412393b` | bez zmian |
-| `cormorant_garamond_medium.ttf`, `cormorant_garamond_semibold.ttf` | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant) `fonts/ttf/CormorantGaramond-{Medium,SemiBold}.ttf`, commit `01678483` | przycięte, z ok. 1 MB do ok. 90 KB |
+| `cormorant_garamond_medium.ttf`, `cormorant_garamond_semibold.ttf`, `cormorant_garamond_semibold_italic.ttf` | [CatharsisFonts/Cormorant](https://github.com/CatharsisFonts/Cormorant) `fonts/ttf/CormorantGaramond-{Medium,SemiBold,SemiBoldItalic}.ttf`, commit `01678483` | przycięte, z ok. 0,7–1 MB do ok. 90 KB |
 
 Cormorant jest przycięty do alfabetu łacińskiego ze znakami polskimi i zachodnioeuropejskimi, typograficznych cudzysłowów i myślników, strzałek oraz standardowych funkcji składu (ligatury, kerning), bez instrukcji hintingu, których Android i iOS nie używają:
 
@@ -17,4 +17,4 @@ pyftsubset CormorantGaramond-SemiBold.ttf \
   --output-file=cormorant_garamond_semibold.ttf
 ```
 
-(to samo dla `Medium`). Nowy znak spoza tych zakresów (np. cyrylica) wymaga ponownego przycięcia z oryginału.
+(to samo dla `Medium` i `SemiBoldItalic`). Nowy znak spoza tych zakresów (np. cyrylica) wymaga ponownego przycięcia z oryginału.

@@ -38,7 +38,7 @@ class CatalogViewModelTest {
         level: Int = 1,
     ) = Move(ElementId(id), poles, level, LocalizedText(id))
 
-    private fun freshFilterStore() = createCatalogFilterStore(tempFilePath(SETTINGS_FILE_NAME))
+    private fun freshFilterStore() = createCatalogFilterStore(createSettings(tempFilePath(SETTINGS_FILE_NAME)))
 
     private suspend fun CatalogViewModel.shownIds() = state.first { !it.isLoading }.elements.map { it.id.value }
 
@@ -125,7 +125,7 @@ class CatalogViewModelTest {
             val file = tempFilePath(SETTINGS_FILE_NAME)
 
             val firstRun = CoroutineScope(Dispatchers.Default + Job())
-            val before = CatalogViewModel(repository, createCatalogFilterStore(file, firstRun))
+            val before = CatalogViewModel(repository, createCatalogFilterStore(createSettings(file, firstRun)))
             before.selectKind(Kind.MOVE)
             before.togglePole(Pole.SPIN)
             before.selectLevel(3)
@@ -133,7 +133,7 @@ class CatalogViewModelTest {
             firstRun.cancel()
 
             // Nowy DataStore na tym samym pliku: jak po zamknięciu i ponownym otwarciu aplikacji.
-            val after = CatalogViewModel(repository, createCatalogFilterStore(file))
+            val after = CatalogViewModel(repository, createCatalogFilterStore(createSettings(file)))
 
             assertEquals(CatalogFilter(Kind.MOVE, Pole.SPIN, level = 3), after.state.first { !it.isLoading }.filter)
             assertEquals(listOf("gemini"), after.shownIds())

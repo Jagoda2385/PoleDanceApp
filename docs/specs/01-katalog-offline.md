@@ -143,10 +143,18 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 
 ### Zapamiętanie filtrów
 
-- Rodzaj, rura i poziom zapisuje `CatalogFilterStore` (DataStore Preferences 1.3.0, plik `settings.preferences_pb` w katalogu aplikacji) przy każdej zmianie filtra.
+- Rodzaj, rura i poziom zapisuje `CatalogFilterStore` (DataStore Preferences 1.3.0, plik `settings.preferences_pb` w katalogu aplikacji, wspólny z flagą ekranu Start) przy każdej zmianie filtra.
 - `CatalogViewModel` odczytuje zapisane filtry przed pierwszym wczytaniem listy. Jeśli użytkowniczka zmieni filtr, zanim odczyt się skończy, wygrywa jej wybór.
 - Nieznana wartość w pliku (np. po zmianie nazw w kodzie) liczy się jak brak filtra.
 - Zmiana języka nie zeruje już filtrów. Zakładka wyników na ekranie Szukaj nie jest zapamiętywana.
+
+## Ekran Start
+
+- Makieta `Start`: różowy gradient ze świecącą rurą (rysowane gradientami, bo `blur` działa na Androidzie dopiero od 12), nazwa aplikacji kursywą Cormorant Garamond 600, hasło „Twoja mapa figur pole dance”, przycisk „Zaczynamy” i „Bez zakładania konta · działa offline”.
+- Nazwa aplikacji to na razie „Pole Dance” (zasób `app_name`), do czasu wyboru właściwej nazwy.
+- „Zaczynamy” prowadzi do katalogu (ekran główny z podpowiedziami z makiety `Pierwsze` to późniejszy kawałek) i usuwa Start ze stosu, więc „wstecz” z katalogu zamyka aplikację.
+- `StartStore` zapisuje „Start widziany” po kliknięciu, nie po wyświetleniu: kto zamknie aplikację na ekranie Start, zobaczy go znowu. Aplikacja odczytuje flagę razem z wczytywaniem katalogu, przed pierwszym ekranem.
+- Filtry i flaga Start leżą w jednym pliku ustawień (`settings.preferences_pb`) przez wspólny `Settings`, bo na jeden plik może przypadać tylko jeden DataStore w procesie.
 
 ## Ekran katalogu
 
@@ -154,7 +162,7 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - ViewModel dostaje język interfejsu i jest tworzony z kluczem zawierającym ten język, więc po zmianie języka w telefonie lista sortuje się według nowego języka.
 - Zależności składa ręcznie moduł `shared/app` (na Androidzie przez `Application`, na iOS w `MainViewController`), bez biblioteki do wstrzykiwania zależności.
 - Teksty interfejsu to zasoby Compose Multiplatform: angielskie domyślne (`values`) i polskie (`values-pl`), z polską odmianą liczebników. Telefon w języku innym niż polski dostaje interfejs i nazwy po angielsku.
-- Motyw: kolory, zaokrąglenia i „szklane” karty z makiet oraz czcionki z makiet: DM Sans (400, 500, 600) jako domyślna w całej typografii Material, Cormorant Garamond (500, 600) dla nagłówków przez `PoleDanceTheme.displayFont`. Rozmiary tekstu ustawiają ekrany. Pliki TTF są zasobami Compose w `shared/designsystem`, Cormorant przycięty do alfabetu łacińskiego (źródło i komenda w `shared/designsystem/fonts/README.md`); kursywa dojdzie razem z ekranami Start i Main.
+- Motyw: kolory, zaokrąglenia i „szklane” karty z makiet oraz czcionki z makiet: DM Sans (400, 500, 600) jako domyślna w całej typografii Material, Cormorant Garamond (500, 600 i 600 kursywą) dla nagłówków przez `PoleDanceTheme.displayFont`. Rozmiary tekstu ustawiają ekrany. Pliki TTF są zasobami Compose w `shared/designsystem`, Cormorant przycięty do alfabetu łacińskiego (źródło i komenda w `shared/designsystem/fonts/README.md`); kursywa 500 z makiety `Main` dojdzie razem z tym ekranem.
 
 ## Ekran Szukaj
 

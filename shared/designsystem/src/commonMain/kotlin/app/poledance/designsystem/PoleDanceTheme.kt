@@ -17,10 +17,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import app.poledance.designsystem.resources.Res
 import app.poledance.designsystem.resources.cormorant_garamond_medium
 import app.poledance.designsystem.resources.cormorant_garamond_semibold
+import app.poledance.designsystem.resources.cormorant_garamond_semibold_italic
 import app.poledance.designsystem.resources.dm_sans_medium
 import app.poledance.designsystem.resources.dm_sans_regular
 import app.poledance.designsystem.resources.dm_sans_semibold
@@ -52,7 +54,7 @@ private val LocalDisplayFont = staticCompositionLocalOf<FontFamily> { FontFamily
 
 /** Czcionki z makiet: DM Sans dla tekstu, Cormorant Garamond dla nagłówków. */
 object PoleDanceTheme {
-    /** Cormorant Garamond (500 i 600) do nagłówków: tytuł ekranu, nazwa elementu, sekcje karty. */
+    /** Cormorant Garamond (500, 600 i 600 kursywą) do nagłówków: tytuł ekranu, nazwa elementu, sekcje karty, nazwa aplikacji na ekranie Start. */
     val displayFont: FontFamily
         @Composable
         @ReadOnlyComposable
@@ -65,6 +67,7 @@ fun PoleDanceTheme(content: @Composable () -> Unit) {
         FontFamily(
             Font(Res.font.cormorant_garamond_medium, FontWeight.Medium),
             Font(Res.font.cormorant_garamond_semibold, FontWeight.SemiBold),
+            Font(Res.font.cormorant_garamond_semibold_italic, FontWeight.SemiBold, FontStyle.Italic),
         )
     val textFont =
         FontFamily(

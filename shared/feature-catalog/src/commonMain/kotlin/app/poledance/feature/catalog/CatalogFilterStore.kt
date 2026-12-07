@@ -1,7 +1,6 @@
 package app.poledance.feature.catalog
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -9,15 +8,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import app.poledance.data.catalog.CatalogFilter
 import app.poledance.domain.Kind
 import app.poledance.domain.Pole
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
-import okio.Path.Companion.toPath
-
-/** Plik ustawień aplikacji (DataStore wymaga rozszerzenia .preferences_pb). */
-const val SETTINGS_FILE_NAME = "settings.preferences_pb"
 
 /** Ostatnie filtry katalogu, żeby po ponownym otwarciu aplikacji były takie jak wcześniej (kryterium 6). */
 interface CatalogFilterStore {
@@ -26,19 +17,8 @@ interface CatalogFilterStore {
     suspend fun save(filter: CatalogFilter)
 }
 
-/**
- * Magazyn filtrów na pliku [path]. Na jeden plik może przypadać tylko jeden DataStore w procesie,
- * więc aplikacja tworzy go raz; [scope] pozwala testom zamknąć go i otworzyć plik od nowa.
- */
-fun createCatalogFilterStore(
-    path: String,
-    scope: CoroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
-): CatalogFilterStore =
-    DataStoreCatalogFilterStore(
-        PreferenceDataStoreFactory.createWithPath(scope = scope) {
-            path.toPath()
-        },
-    )
+/** Magazyn filtrów w pliku ustawień [settings]. */
+fun createCatalogFilterStore(settings: Settings): CatalogFilterStore = DataStoreCatalogFilterStore(settings.dataStore)
 
 private class DataStoreCatalogFilterStore(
     private val dataStore: DataStore<Preferences>,

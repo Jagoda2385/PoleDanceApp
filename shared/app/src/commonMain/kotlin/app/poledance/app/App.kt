@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLocale
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,33 +25,38 @@ import app.poledance.feature.catalog.ElementRoute
 import app.poledance.feature.catalog.ElementViewModel
 import app.poledance.feature.catalog.SearchRoute
 import app.poledance.feature.catalog.SearchViewModel
+import app.poledance.feature.catalog.StartScreen
+import app.poledance.feature.catalog.StartStore
+import kotlinx.coroutines.launch
 
 /** Korzeń aplikacji; zależności tworzy punkt startowy platformy (Android, iOS), raz na proces. */
 @Composable
 fun App(
     catalogRepository: CatalogRepository,
     catalogFilterStore: CatalogFilterStore,
+    startStore: StartStore,
 ) {
     PoleDanceTheme {
-        // Wbudowany katalog trafia do bazy przed pierwszym ekranem: przy pierwszym uruchomieniu
-        // i po aktualizacji aplikacji z wyższą Rewizją katalogu; w innym razie nic nie robi.
-        var catalogReady by remember { mutableStateOf(false) }
+        // Przed pierwszym ekranem: wbudowany katalog trafia do bazy (przy pierwszym uruchomieniu
+        // i po aktualizacji z wyższą Rewizją katalogu) i wiadomo, czy pokazać Start, więc nic nie mignie.
+        var firstScreen by remember { mutableStateOf<Screen?>(null) }
         LaunchedEffect(catalogRepository) {
             catalogRepository.loadBundledCatalog()
-            catalogReady = true
+            firstScreen = if (startStore.wasSeen()) Screen.Catalog else Screen.Start
         }
-        if (catalogReady) {
-            Navigation(catalogRepository, catalogFilterStore)
-        }
+        firstScreen?.let { Navigation(it, catalogRepository, catalogFilterStore, startStore) }
     }
 }
 
 @Composable
 private fun Navigation(
+    firstScreen: Screen,
     catalogRepository: CatalogRepository,
     catalogFilterStore: CatalogFilterStore,
+    startStore: StartStore,
 ) {
-    val backStack = rememberNavBackStack(screenSaveConfiguration, Screen.Catalog)
+    val backStack = rememberNavBackStack(screenSaveConfiguration, firstScreen)
+    val scope = rememberCoroutineScope()
     val language = LocalLocale.current.language
     val openElement: (ElementId) -> Unit = { backStack.add(Screen.Element(it.value)) }
     NavDisplay(
@@ -64,6 +70,16 @@ private fun Navigation(
             ),
         entryProvider =
             entryProvider {
+                entry<Screen.Start> {
+                    StartScreen(
+                        onStart = {
+                            scope.launch { startStore.markSeen() }
+                            // Start znika ze stosu, więc „wstecz” z katalogu zamyka aplikację.
+                            backStack.add(Screen.Catalog)
+                            backStack.remove(Screen.Start)
+                        },
+                    )
+                }
                 // Klucz z językiem: po zmianie języka w telefonie powstaje nowy ViewModel, bo stary
                 // przeżyłby odtworzenie ekranu i dalej sortował według poprzedniego języka.
                 entry<Screen.Catalog> {
