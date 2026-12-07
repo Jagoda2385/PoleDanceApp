@@ -123,6 +123,7 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - `parseCatalog(json)` zamienia plik na `CatalogSnapshot(revision, elements)` przez osobne klasy formatu (kotlinx.serialization), więc domena nie zależy od JSON-a. Nieznane pola są pomijane, żeby starsza aplikacja przeczytała nowszy format z serwera. Elementy z `deletedAt` nie trafiają do katalogu; `updatedAt` jest wczytywane na potrzeby synchronizacji w kawałku 2.
 - `CatalogRepository.load(revision, elements)`: pusta baza liczy się jak rewizja 0. Wyższa rewizja w jednej transakcji zastępuje cały katalog (elementy i indeks wyszukiwania) i zapisuje rewizję; równa albo niższa niczego nie zmienia.
 - Aplikacja wywołuje `loadBundledCatalog()` przy starcie, przed pierwszym ekranem.
+- Zmiana schematu `catalog.db`: podniesiona `CATALOG_SCHEMA_VERSION` powoduje usunięcie wszystkich tabel i utworzenie bazy od nowa, po czym wbudowany katalog wczytuje się jak przy pierwszym uruchomieniu (uzupełnienie ADR 0003). Test-strażnik pilnuje, żeby zmiana plików `.sq` szła w parze z nową wersją.
 - Walidację wbudowanego pliku uruchamia test (na JVM i iOS), nie aplikacja przy starcie.
 - Rewizja 1 zawiera 9 elementów z makiety z tymczasowymi instrukcjami „(do uzupełnienia)”; prawdziwe treści przyjdą jako rewizja 2.
 

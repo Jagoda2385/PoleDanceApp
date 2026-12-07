@@ -1,8 +1,7 @@
 package app.poledance.data.catalog
 
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
-import app.poledance.data.catalog.db.CatalogDatabase
 
-/** Repozytorium na pliku catalog.db w katalogu aplikacji. */
+/** Repozytorium na pliku catalog.db w katalogu aplikacji. Starsza wersja schematu jest przebudowywana od zera. */
 fun createCatalogRepository(): CatalogRepository =
-    CatalogRepository(NativeSqliteDriver(CatalogDatabase.Schema, CATALOG_DATABASE_NAME))
+    CatalogRepository(NativeSqliteDriver(catalogSchema, CATALOG_DATABASE_NAME))

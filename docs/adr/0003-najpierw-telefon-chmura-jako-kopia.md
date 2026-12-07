@@ -18,3 +18,7 @@ Konflikty rozstrzyga ta sama reguła, której używa import JSON: dla każdego r
 
 - Reguła „wygrywa nowsza zmiana” działa na poziomie całego rekordu: jednoczesne edycje dwóch pól jednego konspektu na dwóch urządzeniach zachowają tylko nowszą wersję. Na MVP i wersję 2 to wystarczy. Scalanie pola po polu to ewentualna późniejsza decyzja.
 - Zegary telefonów mogą się różnić, więc `updatedAt` może być nieprecyzyjny. W wersji 2 trzeba zdecydować, czy serwer nadaje własny znacznik przy synchronizacji.
+
+## Uzupełnienie (7.12.2026): zmiany schematu baz
+
+`catalog.db` jest tylko kopią wbudowanego katalogu i serwera, więc nie ma migracji: gdy wersja schematu (`CATALOG_SCHEMA_VERSION`) rośnie, aplikacja usuwa wszystkie tabele, tworzy bazę od nowa i wczytuje wbudowany katalog (w kawałku 2 dociągnie też zmiany z serwera). Test-strażnik porównuje schemat z zapisanym wzorcem, więc zmiana plików `.sq` bez podniesienia wersji nie przejdzie CI. `user.db` dostanie prawdziwe migracje SQLDelight (pliki `.sqm` sprawdzane w CI), bo danych użytkowniczki nie wolno stracić.
