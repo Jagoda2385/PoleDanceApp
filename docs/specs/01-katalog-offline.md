@@ -121,8 +121,9 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 ## Normalizacja i wyszukiwanie
 
 - `normalize(text)`: małe litery, zamiana liter ze znakami diakrytycznymi na litery podstawowe według tabeli (polskie, w tym `ł → l`, oraz popularne akcenty łacińskie, np. „Fouetté”); tabela zamiast dekompozycji Unicode, bo wspólny kod Kotlina jej nie ma, a tabela działa identycznie na każdej platformie, zamiana myślników i znaków interpunkcyjnych na spacje, zwinięcie wielu spacji. Jedna funkcja w module domeny, używana przy budowaniu indeksu i przy zapytaniu.
-- Indeks FTS5 w bazie katalogu: jedna tabela z kolumnami `element_id`, `source` (NAME_PL, NAME_EN, ALIAS), `text_normalized`, `display_text`.
-- Zapytanie: każde słowo po normalizacji staje się prefiksem (`słowo*`), wszystkie słowa muszą wystąpić. Kolejność według kryterium 11 jest liczona w Kotlinie na wynikach z FTS (katalog ma dziesiątki do setek elementów, więc to wystarczy).
+- Indeks FTS4 w bazie katalogu (FTS5 nie ma w SQLite wbudowanym w Androida, zob. uzupełnienie ADR 0002): jedna tabela z kolumnami `element_id`, `source` (NAME_PL, NAME_EN, ALIAS), `text_normalized`, `display_text`.
+- Zapytanie: każde słowo po normalizacji staje się prefiksem (`słowo*`), wszystkie słowa muszą wystąpić. Kolejność według kryterium 11 jest liczona w Kotlinie na wynikach z FTS (katalog ma dziesiątki do setek elementów, więc to wystarczy): dokładnie nazwa PL lub EN, początek nazwy, słowo dalej w nazwie, tylko Alias; w obrębie poziomu alfabetycznie według nazwy PL.
+- `CatalogRepository.search(query)` zwraca płaską listę trafień (krótki opis elementu i `matchedAlias`, wypełniony tylko przy trafieniu wyłącznie przez Alias). Grupowanie według Rodzaju robi ekran; grupa „Combo z …” korzysta z osobnej metody `combosWith(elementId)`, wspólnej z kartą Figury.
 
 ## Moduły i warstwy
 
@@ -131,7 +132,7 @@ Kotlin Multiplatform, jeden projekt Gradle:
 | Moduł | Zawartość |
 |---|---|
 | `shared/domain` | Model Element i Rodzaje, Rurka, Poziom, `normalize`, walidacja katalogu, reguła tłumaczeń. Czysty Kotlin, bez zależności od platformy |
-| `shared/data-catalog` | SQLDelight: schemat bazy katalogu i indeks FTS5, wczytywanie `catalog.json` według rewizji, `CatalogRepository` |
+| `shared/data-catalog` | SQLDelight: schemat bazy katalogu i indeks FTS4, wczytywanie `catalog.json` według rewizji, `CatalogRepository` |
 | `shared/feature-catalog` | Ekrany Compose Multiplatform (Start, Katalog, Szukaj, karty) i ich ViewModele |
 | `shared/app` | Składa funkcje w aplikację (nawigacja, motyw); buduje framework `Shared` dla iOS, do którego podłączą się kolejne funkcje |
 | `androidApp`, `iosApp` | Punkty startowe aplikacji |
@@ -140,8 +141,8 @@ Ekrany korzystają z `CatalogRepository`, nigdy bezpośrednio z bazy. Baza danyc
 
 ## Testy
 
-- **Jednostkowe (domain):** `normalize` (tabela przypadków z polskimi znakami, „ł”, wielkimi literami, myślnikami), walidacja katalogu (po jednym teście na regułę, poprawnie i błędnie), reguła tłumaczeń, kolejność wyników.
-- **Integracyjne (data-catalog):** sterownik SQLite w pamięci. Wczytanie katalogu, ponowne wczytanie tej samej i wyższej rewizji, zapytania FTS dla kryteriów 7–12, filtry dla kryteriów 2–5.
+- **Jednostkowe (domain):** `normalize` (tabela przypadków z polskimi znakami, „ł”, wielkimi literami, myślnikami), walidacja katalogu (po jednym teście na regułę, poprawnie i błędnie), reguła tłumaczeń.
+- **Integracyjne (data-catalog):** sterownik SQLite w pamięci, testy we wspólnym kodzie uruchamiane na JVM i na symulatorze iOS. Wczytanie katalogu, ponowne wczytanie tej samej i wyższej rewizji, wyszukiwanie dla kryteriów 7–12 (także kolejność wyników, przez `search`), filtry dla kryteriów 2–5.
 - **Wbudowany plik:** test wczytuje prawdziwy `catalog.json` i przepuszcza go przez walidację.
 - **UI:** test Compose dla ścieżki „wpisz alias, zobacz wynik z «Inna nazwa», otwórz kartę”.
 

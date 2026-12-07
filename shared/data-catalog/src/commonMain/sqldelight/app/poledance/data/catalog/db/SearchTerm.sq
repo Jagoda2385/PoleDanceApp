@@ -1,0 +1,23 @@
+-- Indeks wyszukiwania (ADR 0002): jeden wiersz na nazwę PL, nazwę EN i każdy Alias.
+-- FTS4, bo SQLite wbudowane w Androida nie ma FTS5. Przeszukiwana jest tylko kolumna
+-- text_normalized (wynik normalize); pozostałe kolumny są notindexed.
+CREATE VIRTUAL TABLE search_term USING fts4(
+    element_id TEXT NOT NULL,
+    source TEXT NOT NULL,
+    text_normalized TEXT NOT NULL,
+    display_text TEXT NOT NULL,
+    notindexed=element_id,
+    notindexed=source,
+    notindexed=display_text
+);
+
+insertTerm:
+INSERT INTO search_term(element_id, source, text_normalized, display_text)
+VALUES (?, ?, ?, ?);
+
+-- match: słowa po normalize, każde jako prefiks („clos* sco*”); wszystkie muszą wystąpić.
+search:
+SELECT element.*, search_term.source, search_term.text_normalized, search_term.display_text
+FROM search_term
+JOIN element ON element.id = search_term.element_id
+WHERE search_term MATCH :match;

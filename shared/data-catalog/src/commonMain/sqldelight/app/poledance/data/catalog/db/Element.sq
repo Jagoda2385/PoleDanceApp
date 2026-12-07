@@ -1,0 +1,15 @@
+-- Elementy katalogu: tylko pola potrzebne na listach, w wyszukiwaniu i filtrach.
+-- Treść kart (Instrukcja, uwagi, Kroki) dojdzie razem z kartami.
+CREATE TABLE element (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    level INTEGER NOT NULL,
+    pole_static INTEGER NOT NULL,
+    pole_spin INTEGER NOT NULL,
+    name_pl TEXT NOT NULL,
+    name_en TEXT
+);
+
+insertElement:
+INSERT INTO element(id, kind, level, pole_static, pole_spin, name_pl, name_en)
+VALUES (?, ?, ?, ?, ?, ?, ?);
