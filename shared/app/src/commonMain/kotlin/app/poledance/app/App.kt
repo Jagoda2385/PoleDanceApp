@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.poledance.data.catalog.CatalogRepository
 import app.poledance.data.catalog.loadBundledCatalog
+import app.poledance.designsystem.PoleDanceTheme
 import app.poledance.domain.ElementId
 import app.poledance.feature.catalog.CatalogFilterStore
 import app.poledance.feature.catalog.CatalogRoute

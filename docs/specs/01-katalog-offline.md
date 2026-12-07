@@ -154,7 +154,7 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - ViewModel dostaje język interfejsu i jest tworzony z kluczem zawierającym ten język, więc po zmianie języka w telefonie lista sortuje się według nowego języka.
 - Zależności składa ręcznie moduł `shared/app` (na Androidzie przez `Application`, na iOS w `MainViewController`), bez biblioteki do wstrzykiwania zależności.
 - Teksty interfejsu to zasoby Compose Multiplatform: angielskie domyślne (`values`) i polskie (`values-pl`), z polską odmianą liczebników. Telefon w języku innym niż polski dostaje interfejs i nazwy po angielsku.
-- Motyw: kolory, zaokrąglenia i „szklane” karty z makiet; czcionki z makiet dojdą osobnym krokiem.
+- Motyw: kolory, zaokrąglenia i „szklane” karty z makiet oraz czcionki z makiet: DM Sans (400, 500, 600) jako domyślna w całej typografii Material, Cormorant Garamond (500, 600) dla nagłówków przez `PoleDanceTheme.displayFont`. Rozmiary tekstu ustawiają ekrany. Pliki TTF są zasobami Compose w `shared/designsystem`, Cormorant przycięty do alfabetu łacińskiego (źródło i komenda w `shared/designsystem/fonts/README.md`); kursywa dojdzie razem z ekranami Start i Main.
 
 ## Ekran Szukaj
 
@@ -180,8 +180,9 @@ Kotlin Multiplatform, jeden projekt Gradle:
 |---|---|
 | `shared/domain` | Model Element i Rodzaje, Rurka, Poziom, `normalize`, walidacja katalogu, reguła tłumaczeń. Czysty Kotlin, bez zależności od platformy |
 | `shared/data-catalog` | SQLDelight: schemat bazy katalogu i indeks FTS4, wczytywanie `catalog.json` według rewizji, `CatalogRepository` |
+| `shared/designsystem` | Motyw `PoleDanceTheme`: kolory, tło, typografia i czcionki z makiet (z licencjami OFL) |
 | `shared/feature-catalog` | Ekrany Compose Multiplatform (Start, Katalog, Szukaj, karty) i ich ViewModele |
-| `shared/app` | Składa funkcje w aplikację (nawigacja, motyw); buduje framework `Shared` dla iOS, do którego podłączą się kolejne funkcje |
+| `shared/app` | Składa funkcje w aplikację (nawigacja, motyw z `shared/designsystem`); buduje framework `Shared` dla iOS, do którego podłączą się kolejne funkcje |
 | `androidApp`, `iosApp` | Punkty startowe aplikacji |
 
 Ekrany korzystają z `CatalogRepository`, nigdy bezpośrednio z bazy. Baza danych użytkowniczki (ADR 0003) nie powstaje w tym kawałku. Plik bazy katalogu ma jednak od początku własną nazwę (`catalog.db`), żeby obok niego mogła powstać `user.db`.

@@ -38,12 +38,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poledance.data.catalog.ElementSummary
+import app.poledance.designsystem.PoleDanceTheme
 import app.poledance.domain.Combo
 import app.poledance.domain.Element
 import app.poledance.domain.ElementId
@@ -244,7 +244,7 @@ private fun Header(
         )
         Text(
             element.name.inLanguage(language),
-            fontFamily = FontFamily.Serif,
+            fontFamily = PoleDanceTheme.displayFont,
             fontWeight = FontWeight.SemiBold,
             fontSize = 30.sp,
             // Długie nazwy przejść zawijają się; bez tego linie serifa nachodzą na siebie.
@@ -302,7 +302,7 @@ private fun Section(
     ) {
         Text(
             title,
-            fontFamily = FontFamily.Serif,
+            fontFamily = PoleDanceTheme.displayFont,
             fontWeight = FontWeight.SemiBold,
             fontSize = 20.sp,
             modifier =
@@ -381,7 +381,7 @@ private fun LazyListScope.combos(
 private fun SectionTitle(text: String) {
     Text(
         text,
-        fontFamily = FontFamily.Serif,
+        fontFamily = PoleDanceTheme.displayFont,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
         modifier = Modifier.padding(top = 6.dp).semantics { heading() },

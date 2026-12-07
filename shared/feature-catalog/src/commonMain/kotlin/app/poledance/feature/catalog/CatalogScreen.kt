@@ -50,7 +50,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poledance.data.catalog.CatalogFilter
 import app.poledance.data.catalog.ElementSummary
+import app.poledance.designsystem.PoleDanceTheme
 import app.poledance.domain.ElementId
 import app.poledance.domain.Kind
 import app.poledance.domain.Pole
@@ -180,7 +180,7 @@ private fun Header(
     ) {
         Text(
             stringResource(Res.string.catalog_title),
-            fontFamily = FontFamily.Serif,
+            fontFamily = PoleDanceTheme.displayFont,
             fontWeight = FontWeight.SemiBold,
             fontSize = 24.sp,
         )

@@ -20,5 +20,6 @@ dependencyResolutionManagement {
 include(":androidApp")
 include(":shared:domain")
 include(":shared:data-catalog")
+include(":shared:designsystem")
 include(":shared:feature-catalog")
 include(":shared:app")
