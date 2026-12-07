@@ -1,0 +1,11 @@
+-- Jeden wiersz: rewizja katalogu zapisana w bazie w telefonie.
+CREATE TABLE catalog_meta (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    revision INTEGER NOT NULL
+);
+
+selectRevision:
+SELECT revision FROM catalog_meta WHERE id = 1;
+
+upsertRevision:
+INSERT OR REPLACE INTO catalog_meta(id, revision) VALUES (1, ?);

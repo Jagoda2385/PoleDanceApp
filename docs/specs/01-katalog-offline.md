@@ -1,0 +1,159 @@
+# Kawałek 1: katalog offline
+
+Status: zaakceptowana · 7 grudnia 2026
+
+Pierwszy działający kawałek aplikacji: na Androidzie i iOS da się przeglądać wbudowany katalog, filtrować go, szukać po nazwach i aliasach (także bez polskich znaków) i otwierać kartę każdego elementu. Nie potrzeba do tego internetu, backendu ani konta. Od pierwszego commita działa CI.
+
+Pojęcia według [GLOSSARY.md](../../GLOSSARY.md). Decyzje: [ADR 0001](../adr/0001-jeden-model-element.md) (jeden model Element), [ADR 0002](../adr/0002-sqldelight-i-wlasna-normalizacja.md) (SQLDelight, normalizacja w Kotlinie), [ADR 0003](../adr/0003-najpierw-telefon-chmura-jako-kopia.md) (najpierw telefon, dwie bazy). Ekrany: [makiety](../../makiety/README.md).
+
+## Zakres
+
+**W kawałku:**
+
+- Ekran powitalny (`Start`) z przyciskiem „Zaczynamy”, pokazywany tylko przy pierwszym uruchomieniu.
+- Ekran główny z katalogiem (`Main`): lista elementów, filtry Rodzaju, Rurki i Poziomu, licznik wyników, stan pusty „Nic tu nie ma dla tych filtrów”.
+- Wyszukiwanie (`Szukaj`): wyniki pogrupowane według Rodzaju, z informacją „Inna nazwa: …”, gdy trafienie dotyczy Aliasu, oraz z grupą „Combo z …” dla combo zawierających znalezioną figurę.
+- Karty: Figura, Trick, Przejście, Combo (makiety `Figura`, `Trick`, `Przejscie`, `ComboKarta`), z przejściami między nimi (np. z kroku combo do karty figury) i przyciskiem „Zobacz film”, który otwiera link w przeglądarce.
+- Język interfejsu PL i EN według ustawienia telefonu oraz reguła braku tłumaczenia (niżej).
+- Wbudowana kopia katalogu (plik JSON) wczytywana do bazy katalogu przy pierwszym uruchomieniu i po aktualizacji aplikacji, gdy wbudowana Rewizja katalogu jest nowsza niż ta w bazie.
+- Zapamiętywanie ostatnich filtrów.
+- CI w GitHub Actions.
+
+**Poza kawałkiem** (kolejne kawałki):
+
+- Status nauki, notatka, listy, własne elementy, ekran „Moje” (baza danych użytkowniczki powstaje dopiero w kawałku 3).
+- Konspekty i grupy.
+- Profil z przełącznikiem języka, eksport i import JSON.
+- Podpowiedzi na ekranie pierwszego uruchomienia (`Pierwsze`) i sekcja „Uczysz się teraz”.
+- Backend, panel admina, pobieranie zmian katalogu, zdjęcia z R2 (kawałek 2). Zdjęcia w tym kawałku zastępuje miejsce zastępcze z makiet.
+- Dolne menu prowadzi tylko do Katalogu; Konspekty i Moje są widoczne, ale wyłączone albo prowadzą do ekranu „Wkrótce”.
+
+## Kryteria akceptacji
+
+Katalog i filtry:
+
+1. Po instalacji i pierwszym uruchomieniu bez internetu ekran powitalny prowadzi do katalogu ze wszystkimi elementami z wbudowanej kopii.
+2. Filtr Rodzaju (Wszystko, Figury, Tricki, Combo, Przejścia) pokazuje tylko elementy danego Rodzaju.
+3. Filtr Rurki (static, spin, brak) pokazuje elementy, których zbiór Rurek zawiera wybraną rurkę; element „oba” pasuje do każdej.
+4. Filtr Poziomu pokazuje elementy o wybranym poziomie (1–6).
+5. Filtry się łączą (koniunkcja). Bez wyników widać stan pusty.
+6. Po zamknięciu i ponownym otwarciu aplikacji filtry są takie jak ostatnio.
+
+Wyszukiwanie:
+
+7. „pajak”, „Pająk”, „PAJĄK” znajdują ten sam element; „lodz” znajduje „łódź” (normalizacja obejmuje „ł”).
+8. Szukanie działa po polskiej nazwie, angielskiej nazwie i każdym Aliasie, niezależnie od języka interfejsu.
+9. Szukanie działa od początku słowa: „sea” znajduje „Seahorse”, „Closed Sco” znajduje „Closed Scorpio”.
+10. Gdy trafienie pochodzi tylko z Aliasu, wynik pokazuje główną nazwę i „Inna nazwa: <alias>”.
+11. Kolejność w grupie: najpierw dokładne trafienie w nazwę, potem początek nazwy, potem Alias, potem alfabetycznie.
+12. Gdy wśród wyników jest Figura, pojawia się grupa „Combo z <nazwa>” z combo, które mają ją w Krokach.
+13. Brak wyników pokazuje „Nie ma tego, czego szukasz?” (bez przycisku dodawania własnego elementu, który dojdzie w kawałku 3).
+
+Karty:
+
+14. Karta Figury: miejsce na zdjęcie, Rodzaj · Rurka · Poziom, nazwa, Aliasy, „Zobacz film” (jeśli jest link), Instrukcja, „Na co uważać” z dopiskiem o asekuracji, lista combo z tą figurą.
+15. Karta Tricku: jak figura, ale Instrukcja ma trzy stałe punkty Wejście, Wykonanie, Lądowanie, a zamiast „Na co uważać” jest „Asekuracja”.
+16. Karta Przejścia: „Z elementu” i „Do elementu” jako linki do kart, Instrukcja, „Na co uważać”, „Występuje w combo”.
+17. Karta Combo: Rurka · Poziom, Kroki po kolei (Figura, Trick, Przejście), każdy jako link do karty, Wskazówki.
+18. Interfejs EN: nazwa angielska, a jeśli jej nie ma, polska. Opis, Instrukcja i uwagi bez wersji EN są po polsku z informacją „Description available in Polish”.
+
+Aktualizacja wbudowanej kopii:
+
+19. Nowsza wersja aplikacji z wyższą Rewizją katalogu zastępuje katalog w bazie; niższa albo równa rewizja niczego nie zmienia.
+
+Jakość:
+
+20. CI przechodzi na każdym pull requeście: build Androida, build frameworka iOS, testy jednostkowe, lint.
+21. Wbudowany plik katalogu przechodzi walidację w teście (niżej), więc błędny plik nie przejdzie CI.
+
+## Wbudowana kopia katalogu
+
+Plik `catalog.json` w zasobach wspólnego modułu. Ten sam format posłuży później jako odpowiedź `GET /v1/catalog/changes` (lista zmienionych elementów plus rewizja).
+
+```json
+{
+  "revision": 1,
+  "elements": [
+    {
+      "id": "6f1c2b0e-3b7a-4c1e-9d55-0a1f6c2e8b11",
+      "kind": "MOVE",
+      "poles": ["STATIC"],
+      "level": 3,
+      "name": { "pl": "Gemini", "en": "Gemini" },
+      "aliases": [
+        { "text": "Closed Scorpio", "lang": "en" },
+        { "text": "Seahorse", "lang": "en" }
+      ],
+      "videoUrl": "https://www.instagram.com/p/...",
+      "instructions": [
+        { "pl": "Pozycja startowa i chwyt" },
+        { "pl": "Wejście w figurę" },
+        { "pl": "Pozycja końcowa i bezpieczne wyjście" }
+      ],
+      "cautions": { "pl": "Najczęstsze błędy przy tej figurze" },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    }
+  ]
+}
+```
+
+Pola zależne od Rodzaju:
+
+| Rodzaj (`kind`) | Pola dodatkowe |
+|---|---|
+| Figura (`MOVE`) | `instructions`, `cautions` |
+| Trick (`TRICK`) | `instructions` dokładnie 3 punkty (Wejście, Wykonanie, Lądowanie), `spotting` (Asekuracja) |
+| Przejście (`TRANSITION`) | `fromId`, `toId`, `instructions`, `cautions` |
+| Combo (`COMBO`) | `steps`: lista `{ "elementId": "…" }` w kolejności, `tips` (Wskazówki) |
+
+Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` jest wymagane, a `en` opcjonalne. Ćwiczenie (`EXERCISE`) nigdy nie występuje w katalogu.
+
+**Walidacja** (kod domeny, uruchamiana na wbudowanym pliku w teście i później na odpowiedzi serwera):
+
+- `id` są unikalne; `poles` jest niepuste; `level` od 1 do 6.
+- `fromId` i `toId` Przejścia wskazują istniejącą Figurę albo Trick z katalogu.
+- Krok Combo wskazuje istniejącą Figurę, Trick albo Przejście, nigdy Combo. Ten sam element może wystąpić wiele razy.
+- Przejście stojące w Combo pasuje do sąsiednich Kroków: jego `fromId` to poprzedni Krok, a `toId` następny.
+- Trick ma dokładnie 3 punkty Instrukcji.
+- Rurki Combo nie są sprawdzane względem Kroków (decyduje autorka).
+
+## Normalizacja i wyszukiwanie
+
+- `normalize(text)`: małe litery, usunięcie znaków diakrytycznych przez dekompozycję Unicode, ręczna zamiana `ł → l`, zamiana myślników i znaków interpunkcyjnych na spacje, zwinięcie wielu spacji. Jedna funkcja w module domeny, używana przy budowaniu indeksu i przy zapytaniu.
+- Indeks FTS5 w bazie katalogu: jedna tabela z kolumnami `element_id`, `source` (NAME_PL, NAME_EN, ALIAS), `text_normalized`, `display_text`.
+- Zapytanie: każde słowo po normalizacji staje się prefiksem (`słowo*`), wszystkie słowa muszą wystąpić. Kolejność według kryterium 11 jest liczona w Kotlinie na wynikach z FTS (katalog ma dziesiątki do setek elementów, więc to wystarczy).
+
+## Moduły i warstwy
+
+Kotlin Multiplatform, jeden projekt Gradle:
+
+| Moduł | Zawartość |
+|---|---|
+| `shared/domain` | Model Element i Rodzaje, Rurka, Poziom, `normalize`, walidacja katalogu, reguła tłumaczeń. Czysty Kotlin, bez zależności od platformy |
+| `shared/data-catalog` | SQLDelight: schemat bazy katalogu i indeks FTS5, wczytywanie `catalog.json` według rewizji, `CatalogRepository` |
+| `shared/feature-catalog` | Ekrany Compose Multiplatform (Start, Katalog, Szukaj, karty) i ich ViewModele |
+| `shared/app` | Składa funkcje w aplikację (nawigacja, motyw); buduje framework `Shared` dla iOS, do którego podłączą się kolejne funkcje |
+| `androidApp`, `iosApp` | Punkty startowe aplikacji |
+
+Ekrany korzystają z `CatalogRepository`, nigdy bezpośrednio z bazy. Baza danych użytkowniczki (ADR 0003) nie powstaje w tym kawałku. Plik bazy katalogu ma jednak od początku własną nazwę (`catalog.db`), żeby obok niego mogła powstać `user.db`.
+
+## Testy
+
+- **Jednostkowe (domain):** `normalize` (tabela przypadków z polskimi znakami, „ł”, wielkimi literami, myślnikami), walidacja katalogu (po jednym teście na regułę, poprawnie i błędnie), reguła tłumaczeń, kolejność wyników.
+- **Integracyjne (data-catalog):** sterownik SQLite w pamięci. Wczytanie katalogu, ponowne wczytanie tej samej i wyższej rewizji, zapytania FTS dla kryteriów 7–12, filtry dla kryteriów 2–5.
+- **Wbudowany plik:** test wczytuje prawdziwy `catalog.json` i przepuszcza go przez walidację.
+- **UI:** test Compose dla ścieżki „wpisz alias, zobacz wynik z «Inna nazwa», otwórz kartę”.
+
+## CI
+
+GitHub Actions na każdy push i pull request:
+
+- runner Linux: build Androida, testy JVM i Androida (unit), lint (ktlint albo detekt, wybór przy zakładaniu projektu);
+- runner macOS: build frameworka iOS i testy `iosSimulatorArm64`.
+
+## Ustalenia
+
+1. **Startowa kopia katalogu:** 10 prawdziwych elementów (6 figur, 2 tricki, 1 przejście, 1 combo), żeby sprawdzić każdy Rodzaj. Opisy przygotowuje autorka przed startem; pozostałe z 50 figur dochodzą przez panel admina w kawałku 2.
+2. **Repozytorium publiczne** na GitHubie: darmowe runnery macOS i repozytorium widoczne dla rekruterów.
+3. **Język interfejsu** według ustawienia telefonu; przełącznik w profilu dochodzi w kolejnym kawałku.

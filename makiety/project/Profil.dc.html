@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Profil i ustawienia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2E1F23;text-decoration:none}a:hover{color:#9A4652}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'DM Sans', system-ui, sans-serif; color: #2E1F23; background: radial-gradient(110% 40% at 90% 0%, #E9B7C0 0%, rgba(233,183,192,0) 62%), #F6E7E9">
+
+<div style="position: relative; box-sizing: border-box; padding: 24px 22px 40px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; align-items: center; height: 44px">
+<a href="Main.dc.html" aria-label="Wróć" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.75); background: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E1F23" stroke-width="1.8" stroke-linecap="round"><path d="M15 6l-6 6 6 6"></path></svg></a>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 42px; line-height: 1">Profil</h1>
+<p style="margin: 0; font-size: 14px; color: #6E5459">Ustawienia i Twoje dane</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600">Język aplikacji</span>
+<div role="group" aria-label="Język aplikacji" style="display: flex; gap: 6px; padding: 5px; border-radius: 27px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.85)">
+<button aria-pressed="{{pl.pressed}}" onClick="{{pl.pick}}" style="flex: 1; height: 42px; border: 0; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: {{pl.bg}}; color: {{pl.fg}}">Polski</button>
+<button aria-pressed="{{en.pressed}}" onClick="{{en.pick}}" style="flex: 1; height: 42px; border: 0; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: {{en.bg}}; color: {{en.fg}}">English</button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600">Twoje dane</span>
+<div style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.85); background: rgba(255,255,255,0.55); overflow: hidden">
+<p style="margin: 0; padding: 16px; font-size: 13px; line-height: 1.45; color: #4A3439; border-bottom: 1px solid rgba(46,31,35,0.08)">Statusy, listy, własne figury i konspekty są zapisane tylko w tym telefonie. Kopię zapasową robi system telefonu.</p>
+<button style="width: 100%; height: 56px; padding: 0 16px; border: 0; border-bottom: 1px solid rgba(46,31,35,0.08); background: transparent; display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-size: 15px; color: #2E1F23; cursor: pointer"><span>Eksportuj wszystko (JSON)</span><span aria-hidden="true">›</span></button>
+<button style="width: 100%; height: 56px; padding: 0 16px; border: 0; background: transparent; display: flex; align-items: center; justify-content: space-between; font-family: inherit; font-size: 15px; color: #2E1F23; cursor: pointer"><span>Importuj z pliku</span><span aria-hidden="true">›</span></button>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600">O aplikacji</span>
+<div style="border-radius: 22px; border: 1px solid rgba(255,255,255,0.85); background: rgba(255,255,255,0.55); overflow: hidden">
+<a href="#" style="height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(46,31,35,0.08); display: flex; align-items: center; justify-content: space-between; font-size: 15px"><span>Instagram autorki katalogu</span><span aria-hidden="true">›</span></a>
+<a href="#" style="height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(46,31,35,0.08); display: flex; align-items: center; justify-content: space-between; font-size: 15px"><span>Polityka prywatności</span><span aria-hidden="true">›</span></a>
+<a href="#" style="height: 56px; padding: 0 16px; border-bottom: 1px solid rgba(46,31,35,0.08); display: flex; align-items: center; justify-content: space-between; font-size: 15px"><span>Napisz do nas</span><span aria-hidden="true">›</span></a>
+<div style="height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; font-size: 15px"><span>Wersja</span><span style="color: #6E5459">1.0</span></div>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { lang: 'pl' };
+  }
+  renderVals() {
+    const tab = (id) => {
+      const on = this.state.lang === id;
+      return { pressed: on ? 'true' : 'false', bg: on ? '#1F1719' : 'transparent', fg: on ? '#FFFFFF' : '#2E1F23', pick: () => this.setState({ lang: id }) };
+    };
+    return { pl: tab('pl'), en: tab('en') };
+  }
+}
+</script>
+</body>
+</html>

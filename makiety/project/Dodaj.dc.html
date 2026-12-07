@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Dodaj do konspektu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2E1F23;text-decoration:none}a:hover{color:#9A4652}
+input::placeholder,textarea::placeholder{color:#7A5F65}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; font-family: 'DM Sans', system-ui, sans-serif; color: #2E1F23; background: radial-gradient(110% 40% at 90% 0%, #E9B7C0 0%, rgba(233,183,192,0) 62%), #F6E7E9">
+
+<div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(31,23,25,0.32)"></div>
+
+<div style="position: absolute; left: 0; right: 0; top: 84px; bottom: 0; box-sizing: border-box; padding: 10px 22px 0; border-radius: 32px 32px 0 0; background: rgba(250,242,243,0.97); display: flex; flex-direction: column; gap: 16px">
+
+<span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 3px; background: rgba(46,31,35,0.2)"></span>
+
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 28px; line-height: 1.05">Dodaj do konspektu</h1>
+<span style="font-size: 13px; color: #6E5459">Sekcja: Figury i tricki · zajęcia static</span>
+</div>
+<a href="Konspekt.dc.html" aria-label="Zamknij" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(46,31,35,0.06); display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E1F23" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+</div>
+
+<div role="group" aria-label="Źródło elementu" style="display: flex; gap: 6px; padding: 5px; border-radius: 27px; background: rgba(46,31,35,0.06)">
+<button aria-pressed="{{tabCat.pressed}}" onClick="{{tabCat.pick}}" style="flex: 1; height: 42px; border: 0; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: {{tabCat.bg}}; color: {{tabCat.fg}}">Z katalogu</button>
+<button aria-pressed="{{tabOwn.pressed}}" onClick="{{tabOwn.pick}}" style="flex: 1; height: 42px; border: 0; border-radius: 21px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; background: {{tabOwn.bg}}; color: {{tabOwn.fg}}">Własny element</button>
+</div>
+
+<sc-if value="{{showCat}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<label style="display: flex; align-items: center; gap: 10px; height: 50px; box-sizing: border-box; padding: 0 16px; border-radius: 25px; background: #FFFFFF; border: 1px solid rgba(46,31,35,0.08)">
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Szukaj w katalogu</span>
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E1F23" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>
+<input type="search" placeholder="Szukaj w katalogu" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-family: inherit; font-size: 15px; color: #2E1F23">
+</label>
+<div role="group" aria-label="Rodzaj" style="display: flex; justify-content: space-between; border-bottom: 1px solid rgba(46,31,35,0.12)">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="5">
+<button aria-pressed="{{k.pressed}}" onClick="{{k.pick}}" style="height: 44px; padding: 0 2px; margin-bottom: -1px; border: 0; border-bottom: 2px solid {{k.line}}; background: transparent; font-family: inherit; font-size: 14px; font-weight: {{k.weight}}; color: {{k.fg}}; cursor: pointer">{{k.label}}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Rurka" style="display: flex; gap: 8px">
+<sc-for list="{{filters}}" as="fl" hint-placeholder-count="3">
+<button aria-pressed="{{fl.pressed}}" onClick="{{fl.pick}}" style="height: 36px; padding: 0 14px; border-radius: 18px; font-family: inherit; font-size: 13px; cursor: pointer; border: 1px solid {{fl.border}}; background: {{fl.bg}}; color: {{fl.fg}}">{{fl.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{figs}}" as="f" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px; height: 56px; box-sizing: border-box; padding: 0 8px 0 8px; border-radius: 20px; background: #FFFFFF; border: 1px solid rgba(46,31,35,0.06)">
+<span aria-hidden="true" style="flex: none; position: relative; width: 44px; height: 44px; border-radius: 14px; overflow: hidden; background: linear-gradient(160deg, #E4AFB9, #F4DCE0)"><span style="position: absolute; left: 21px; top: 5px; bottom: 5px; width: 2px; background: #FFFFFF; box-shadow: 0 0 6px 2px rgba(255,255,255,0.8)"></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{f.name}}</span><span style="font-size: 12px; color: #6E5459">{{f.meta}}</span></span>
+<button aria-pressed="{{f.pressed}}" aria-label="{{f.label}}" onClick="{{f.pick}}" style="flex: none; width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.fg}}">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{f.icon}}"></path></svg>
+</button>
+</div>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 16px; border-radius: 20px; border: 1px dashed rgba(46,31,35,0.25); font-size: 14px; color: #6E5459; text-align: center">Nic tu nie ma dla tych filtrów.</p>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showOwn}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600">Co to jest?</span>
+<div role="group" aria-label="Rodzaj elementu" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ownKinds}}" as="ok" hint-placeholder-count="5">
+<button aria-pressed="{{ok.pressed}}" onClick="{{ok.pick}}" style="height: 40px; padding: 0 16px; border-radius: 20px; font-family: inherit; font-size: 14px; cursor: pointer; border: 1px solid {{ok.border}}; background: {{ok.bg}}; color: {{ok.fg}}">{{ok.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="nazwa-elementu" style="font-size: 13px; font-weight: 600">Nazwa elementu</label>
+<input id="nazwa-elementu" type="text" placeholder="{{ownPlaceholder}}" style="height: 50px; box-sizing: border-box; padding: 0 16px; border-radius: 18px; border: 1px solid rgba(46,31,35,0.1); background: #FFFFFF; font-family: inherit; font-size: 15px; color: #2E1F23; outline: none">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="opis-elementu" style="font-size: 13px; font-weight: 600">Opis (opcjonalnie)</label>
+<textarea id="opis-elementu" rows="4" placeholder="Kroki, wskazówki dla grupy" style="resize: none; box-sizing: border-box; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(46,31,35,0.1); background: #FFFFFF; font-family: inherit; font-size: 15px; line-height: 1.45; color: #2E1F23; outline: none"></textarea>
+</div>
+<sc-if value="{{showSave}}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px">
+<input type="checkbox" checked style="width: 22px; height: 22px; accent-color: #1F1719; margin: 0">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Zapisz też w moich elementach</span><span style="font-size: 12px; color: #6E5459">Widzisz go tylko Ty, możesz użyć w innych konspektach</span></span>
+</label>
+</sc-if>
+</div>
+</sc-if>
+
+</div>
+
+<a href="Konspekt.dc.html" style="position: absolute; left: 22px; right: 22px; bottom: 34px; height: 60px; box-sizing: border-box; border-radius: 30px; background: #1F1719; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 500; box-shadow: 0 14px 30px rgba(46,31,35,0.25)">{{cta}}</a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'cat', filter: 'static', kind: 'all', own: 'fig', picked: { c1: true } };
+  }
+  renderVals() {
+    const tab = this.state.tab;
+    const picked = this.state.picked;
+    const tabStyle = (id) => {
+      const on = tab === id;
+      return {
+        pressed: on ? 'true' : 'false',
+        bg: on ? '#1F1719' : 'transparent',
+        fg: on ? '#FFFFFF' : '#2E1F23',
+        pick: () => this.setState({ tab: id })
+      };
+    };
+    const all = [
+      { id: 'c1', kind: 'combo', name: 'Combo spinów', meta: 'Combo · poziom 1/6', poles: ['static'] },
+      { id: 'c2', kind: 'combo', name: 'Spin do krzesełka', meta: 'Combo · poziom 1/6', poles: ['static'] },
+      { id: 'c3', kind: 'combo', name: 'Płynny spin', meta: 'Combo · poziom 2/6', poles: ['spin'] },
+      { id: 'fireman', kind: 'fig', name: 'Fireman spin', meta: 'Figura · poziom 1/6', poles: ['static', 'spin'] },
+      { id: 'chair', kind: 'fig', name: 'Chair spin', meta: 'Figura · poziom 1/6', poles: ['static', 'spin'] },
+      { id: 'front', kind: 'fig', name: 'Front hook spin', meta: 'Figura · poziom 1/6', poles: ['static', 'spin'] },
+      { id: 'back', kind: 'fig', name: 'Back hook spin', meta: 'Figura · poziom 1/6', poles: ['static', 'spin'] },
+      { id: 'fonji', kind: 'trick', name: 'Fonji', meta: 'Trick · poziom 5/6', poles: ['static'] },
+      { id: 't1', kind: 'trans', name: 'Fireman spin → Front hook spin', meta: 'Przejście · poziom 1/6', poles: ['static', 'spin'] }
+    ];
+    const fm = this.state.filter;
+    const km = this.state.kind;
+    const list = all.filter((f) => (km === 'all' || f.kind === km) && (fm === 'all' || f.poles.indexOf(fm) >= 0)).slice(0, 5);
+    const own = this.state.own;
+    const ownOpts = [['fig', 'Figura'], ['trick', 'Trick'], ['trans', 'Przejście'], ['combo', 'Combo'], ['ex', 'Ćwiczenie']];
+    const holders = { fig: 'Np. Gemini z prostymi nogami', trick: 'Np. Zeskok z obrotem', trans: 'Np. Gemini → Butterfly', combo: 'Np. Combo na rozgrzewkę', ex: 'Np. Wspinaczka z asekuracją' };
+    const kinds = [['all', 'Wszystko'], ['fig', 'Figury'], ['trick', 'Tricki'], ['combo', 'Combo'], ['trans', 'Przejścia']];
+    const count = Object.keys(picked).filter((k) => picked[k]).length;
+    return {
+      tabCat: tabStyle('cat'),
+      tabOwn: tabStyle('own'),
+      showCat: tab === 'cat',
+      showOwn: tab === 'own',
+      empty: list.length === 0,
+      showSave: own !== 'ex',
+      ownPlaceholder: holders[own],
+      ownKinds: ownOpts.map((p) => {
+        const on = own === p[0];
+        return { label: p[1], pressed: on ? 'true' : 'false', bg: on ? '#1F1719' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2E1F23', border: on ? '#1F1719' : 'rgba(46,31,35,0.12)', pick: () => this.setState({ own: p[0] }) };
+      }),
+      kinds: kinds.map((x) => {
+        const on = km === x[0];
+        return { label: x[1], pressed: on ? 'true' : 'false', line: on ? '#9A4652' : 'transparent', weight: on ? '600' : '500', fg: on ? '#2E1F23' : '#6E5459', pick: () => this.setState({ kind: x[0] }) };
+      }),
+      filters: [['static', 'Static'], ['spin', 'Spin'], ['all', 'Wszystkie']].map((p) => {
+        const on = fm === p[0];
+        return { label: p[1], pressed: on ? 'true' : 'false', bg: on ? '#1F1719' : '#FFFFFF', fg: on ? '#FFFFFF' : '#2E1F23', border: on ? '#1F1719' : 'rgba(46,31,35,0.12)', pick: () => this.setState({ filter: p[0] }) };
+      }),
+      cta: tab === 'cat' ? (count > 0 ? 'Dodaj wybrane (' + count + ')' : 'Wybierz z listy') : 'Dodaj element',
+      figs: list.map((f) => {
+        const on = !!picked[f.id];
+        return {
+          name: f.name,
+          meta: f.meta,
+          pressed: on ? 'true' : 'false',
+          label: (on ? 'Usuń z wyboru: ' : 'Wybierz: ') + f.name,
+          bg: on ? '#1F1719' : 'transparent',
+          fg: on ? '#FFFFFF' : '#2E1F23',
+          border: on ? '#1F1719' : 'rgba(46,31,35,0.2)',
+          icon: on ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 5v14M5 12h14',
+          pick: () => {
+            const next = Object.assign({}, this.state.picked);
+            next[f.id] = !next[f.id];
+            this.setState({ picked: next });
+          }
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
