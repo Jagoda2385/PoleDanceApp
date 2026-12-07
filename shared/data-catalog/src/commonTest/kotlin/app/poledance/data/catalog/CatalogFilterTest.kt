@@ -76,4 +76,20 @@ class CatalogFilterTest {
             assertEquals(listOf("match"), repository.ids(CatalogFilter(Kind.MOVE, Pole.SPIN, level = 2)))
             assertEquals(emptyList(), repository.ids(CatalogFilter(Kind.TRICK, Pole.STATIC, level = 2)))
         }
+
+    @Test
+    fun englishListIsAlphabeticalByEnglishNameOrPolishWhenMissing() =
+        runTest {
+            val repository =
+                repositoryWith(
+                    move("spin-combo", pl = "Combo spinów", en = "Spin combo"),
+                    move("flowing-spin", pl = "Płynny spin", en = "Flowing spin"),
+                    move("gemini", pl = "Gemini"),
+                )
+
+            assertEquals(
+                listOf("flowing-spin", "gemini", "spin-combo"),
+                repository.elements(CatalogFilter(), language = "en").map { it.id.value },
+            )
+        }
 }

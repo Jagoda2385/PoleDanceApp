@@ -12,7 +12,13 @@ value class ElementId(
 data class LocalizedText(
     val pl: String,
     val en: String? = null,
-)
+) {
+    /**
+     * Tekst dla języka interfejsu (kod ISO, np. „pl”): polski interfejs dostaje polski, każdy inny
+     * angielski (domyślny język aplikacji), a gdy angielskiego jeszcze nie ma, polski.
+     */
+    fun inLanguage(language: String): String = if (language == "pl") pl else en ?: pl
+}
 
 /** Inna nazwa elementu w danym języku (np. Seahorse dla Gemini). */
 data class Alias(

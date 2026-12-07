@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_title">Katalog</string>
+    <plurals name="element_count">
+        <item quantity="one">%1$d element</item>
+        <item quantity="few">%1$d elementy</item>
+        <item quantity="many">%1$d elementów</item>
+        <item quantity="other">%1$d elementu</item>
+    </plurals>
+    <string name="kind_filter_label">Rodzaj</string>
+    <string name="kind_all">Wszystko</string>
+    <string name="kind_moves">Figury</string>
+    <string name="kind_tricks">Tricki</string>
+    <string name="kind_combos">Combo</string>
+    <string name="kind_transitions">Przejścia</string>
+    <string name="kind_move">Figura</string>
+    <string name="kind_trick">Trick</string>
+    <string name="kind_transition">Przejście</string>
+    <string name="kind_combo">Combo</string>
+    <string name="kind_exercise">Ćwiczenie</string>
+    <string name="pole_static">Static</string>
+    <string name="pole_spin">Spin</string>
+    <string name="level_filter">Poziom</string>
+    <string name="level_filter_selected">Poziom %1$d</string>
+    <string name="level_all">Wszystkie poziomy</string>
+    <string name="level_of_six">Poziom %1$d/6</string>
+    <string name="empty_for_filters">Nic tu nie ma dla tych filtrów.</string>
+</resources>

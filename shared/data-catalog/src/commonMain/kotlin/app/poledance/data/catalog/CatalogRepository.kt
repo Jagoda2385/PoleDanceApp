@@ -13,6 +13,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
+/** Plik bazy katalogu; obok niego powstanie kiedyś user.db z danymi użytkowniczki (ADR 0003). */
+const val CATALOG_DATABASE_NAME = "catalog.db"
+
 /** Opis elementu wystarczający do listy i wyników wyszukiwania; treść karty jest osobno. */
 data class ElementSummary(
     val id: ElementId,
@@ -68,13 +71,17 @@ class CatalogRepository(
         }
     }
 
-    suspend fun elements(filter: CatalogFilter): List<ElementSummary> =
+    /** Lista alfabetycznie według nazwy w języku interfejsu (kod ISO, np. „en”); domyślnie polska. */
+    suspend fun elements(
+        filter: CatalogFilter,
+        language: String = "pl",
+    ): List<ElementSummary> =
         withContext(Dispatchers.IO) {
             database.elementQueries
                 .filtered(kind = filter.kind?.name, pole = filter.pole?.name, level = filter.level?.toLong())
                 .executeAsList()
                 .map { summary(it.id, it.kind, it.level, it.pole_static, it.pole_spin, it.name_pl, it.name_en) }
-                .sortedBy { normalize(it.name.pl) }
+                .sortedBy { normalize(it.name.inLanguage(language)) }
         }
 
     suspend fun search(query: String): List<SearchHit> =

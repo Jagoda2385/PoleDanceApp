@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidKmpLibrary)
@@ -14,19 +16,42 @@ kotlin {
             }
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
+        // Compose resources (strings PL/EN) need Android resources in the KMP library plugin.
+        androidResources { enable = true }
     }
-    iosArm64()
-    iosSimulatorArm64()
+    // JVM target only for fast ViewModel tests with an in-memory SQLite driver (also run on iOS).
+    jvm {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        // Test binaries use SQLDelight's native driver, which links against the system SQLite.
+        target.binaries.all { linkerOpts("-lsqlite3") }
+    }
 
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shared.domain)
-            implementation(projects.shared.dataCatalog)
+            api(projects.shared.dataCatalog)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.material3)
+            implementation(libs.compose.components.resources)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        jvmTest.dependencies {
+            implementation(libs.sqldelight.sqlite.driver)
+        }
+        iosTest.dependencies {
+            implementation(libs.sqldelight.native.driver)
+        }
     }
+}
+
+compose.resources {
+    packageOfResClass = "app.poledance.feature.catalog.resources"
 }

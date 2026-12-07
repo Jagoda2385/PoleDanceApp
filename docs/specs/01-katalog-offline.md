@@ -129,8 +129,17 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 
 - `CatalogRepository.elements(filter: CatalogFilter)`, gdzie `CatalogFilter(kind, pole, level)`; każde pole może być puste i wtedy nie ogranicza listy. Filtry łączą się (koniunkcja) w zapytaniu SQL.
 - Poziom to jedna wartość (1–6), nie zakres.
-- Lista jest alfabetyczna według nazwy PL po `normalize`, żeby „Łódź” stała przy „L”. Gdy ekran dostanie język interfejsu, wersja EN sortuje według nazwy angielskiej (to samo dotyczy alfabetycznej części kolejności wyszukiwania).
+- Lista jest alfabetyczna według nazwy w języku interfejsu po `normalize`, żeby „Łódź” stała przy „L”: w wersji PL według nazwy polskiej, w każdej innej według angielskiej (albo polskiej, gdy angielskiej nie ma). Alfabetyczna część kolejności wyszukiwania dostanie tę samą regułę razem z ekranem Szukaj.
 - Zapamiętanie filtrów (kryterium 6) i liczniki w zakładkach należą do ekranu.
+
+## Ekran katalogu
+
+- `CatalogViewModel` trzyma `CatalogUiState` (filtry, wiersze, `isLoading`) jako `StateFlow`. Zmiana filtra od razu ustawia `isLoading`, a do czasu nowych wyników widać poprzednie wiersze. Nowszy filtr anuluje starsze zapytanie.
+- ViewModel dostaje język interfejsu i jest tworzony z kluczem zawierającym ten język, więc po zmianie języka w telefonie lista sortuje się według nowego języka.
+- Zależności składa ręcznie moduł `shared/app` (na Androidzie przez `Application`, na iOS w `MainViewController`), bez biblioteki do wstrzykiwania zależności.
+- Teksty interfejsu to zasoby Compose Multiplatform: angielskie domyślne (`values`) i polskie (`values-pl`), z polską odmianą liczebników. Telefon w języku innym niż polski dostaje interfejs i nazwy po angielsku.
+- Motyw: kolory, zaokrąglenia i „szklane” karty z makiet; czcionki z makiet dojdą osobnym krokiem.
+- Do czasu wczytywania `catalog.json` (kryterium 19) aplikacja wczytuje tymczasową listę elementów z makiety (`TemporarySeed.kt`), tylko gdy baza jest pusta.
 
 ## Moduły i warstwy
 
