@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.platform.LocalLocale
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -51,7 +51,7 @@ private fun Navigation(
     catalogFilterStore: CatalogFilterStore,
 ) {
     val backStack = rememberNavBackStack(screenSaveConfiguration, Screen.Catalog)
-    val language = Locale.current.language
+    val language = LocalLocale.current.language
     val openElement: (ElementId) -> Unit = { backStack.add(Screen.Element(it.value)) }
     NavDisplay(
         backStack = backStack,

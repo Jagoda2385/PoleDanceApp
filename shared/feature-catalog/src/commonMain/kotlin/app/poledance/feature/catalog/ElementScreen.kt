@@ -34,12 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poledance.data.catalog.ElementSummary
@@ -104,7 +104,7 @@ fun ElementScreen(
     modifier: Modifier = Modifier,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
-    val language = Locale.current.language
+    val language = LocalLocale.current.language
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding =

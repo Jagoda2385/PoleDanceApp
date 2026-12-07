@@ -36,9 +36,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poledance.domain.ElementId
@@ -180,7 +180,7 @@ private fun GroupHeading(group: SearchGroup) {
             }
 
             is SearchGroupHeading.CombosWith -> {
-                stringResource(Res.string.combos_with, heading.element.name.inLanguage(Locale.current.language))
+                stringResource(Res.string.combos_with, heading.element.name.inLanguage(LocalLocale.current.language))
             }
         }
     Text(
