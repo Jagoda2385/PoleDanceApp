@@ -23,3 +23,6 @@ WHERE (:kind IS NULL OR kind = :kind)
        OR (:pole = 'STATIC' AND pole_static = 1)
        OR (:pole = 'SPIN' AND pole_spin = 1))
   AND (:level IS NULL OR level = :level);
+
+deleteAll:
+DELETE FROM element;

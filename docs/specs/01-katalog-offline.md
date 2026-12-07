@@ -68,7 +68,7 @@ Jakość:
 
 ## Wbudowana kopia katalogu
 
-Plik `catalog.json` w zasobach wspólnego modułu. Ten sam format posłuży później jako odpowiedź `GET /v1/catalog/changes` (lista zmienionych elementów plus rewizja).
+Plik `catalog.json` jest zasobem Compose (`files/catalog.json`) w module `shared/data-catalog`; moduł ma tylko bibliotekę zasobów i runtime Compose, bez interfejsu. Ten sam format posłuży później jako odpowiedź `GET /v1/catalog/changes` (lista zmienionych elementów plus rewizja).
 
 ```json
 {
@@ -118,6 +118,14 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - Trick ma dokładnie 3 punkty Instrukcji.
 - Rurki Combo nie są sprawdzane względem Kroków (decyduje autorka).
 
+**Wczytywanie:**
+
+- `parseCatalog(json)` zamienia plik na `CatalogSnapshot(revision, elements)` przez osobne klasy formatu (kotlinx.serialization), więc domena nie zależy od JSON-a. Nieznane pola są pomijane, żeby starsza aplikacja przeczytała nowszy format z serwera. Elementy z `deletedAt` nie trafiają do katalogu; `updatedAt` jest wczytywane na potrzeby synchronizacji w kawałku 2.
+- `CatalogRepository.load(revision, elements)`: pusta baza liczy się jak rewizja 0. Wyższa rewizja w jednej transakcji zastępuje cały katalog (elementy i indeks wyszukiwania) i zapisuje rewizję; równa albo niższa niczego nie zmienia.
+- Aplikacja wywołuje `loadBundledCatalog()` przy starcie, przed pierwszym ekranem.
+- Walidację wbudowanego pliku uruchamia test (na JVM i iOS), nie aplikacja przy starcie.
+- Rewizja 1 zawiera 9 elementów z makiety z tymczasowymi instrukcjami „(do uzupełnienia)”; prawdziwe treści przyjdą jako rewizja 2.
+
 ## Normalizacja i wyszukiwanie
 
 - `normalize(text)`: małe litery, zamiana liter ze znakami diakrytycznymi na litery podstawowe według tabeli (polskie, w tym `ł → l`, oraz popularne akcenty łacińskie, np. „Fouetté”); tabela zamiast dekompozycji Unicode, bo wspólny kod Kotlina jej nie ma, a tabela działa identycznie na każdej platformie, zamiana myślników i znaków interpunkcyjnych na spacje, zwinięcie wielu spacji. Jedna funkcja w module domeny, używana przy budowaniu indeksu i przy zapytaniu.
@@ -139,7 +147,6 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - Zależności składa ręcznie moduł `shared/app` (na Androidzie przez `Application`, na iOS w `MainViewController`), bez biblioteki do wstrzykiwania zależności.
 - Teksty interfejsu to zasoby Compose Multiplatform: angielskie domyślne (`values`) i polskie (`values-pl`), z polską odmianą liczebników. Telefon w języku innym niż polski dostaje interfejs i nazwy po angielsku.
 - Motyw: kolory, zaokrąglenia i „szklane” karty z makiet; czcionki z makiet dojdą osobnym krokiem.
-- Do czasu wczytywania `catalog.json` (kryterium 19) aplikacja wczytuje tymczasową listę elementów z makiety (`TemporarySeed.kt`), tylko gdy baza jest pusta.
 
 ## Moduły i warstwy
 

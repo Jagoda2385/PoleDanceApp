@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.androidKmpLibrary)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.sqldelight)
+    // Only for Compose resources: the bundled catalog.json. No UI in this module.
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
 }
 
 kotlin {
@@ -16,6 +19,7 @@ kotlin {
             }
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
+        androidResources { enable = true }
     }
     // JVM target only for fast integration tests with an in-memory SQLite driver.
     jvm {
@@ -31,6 +35,9 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.sqldelight.coroutines)
+            implementation(libs.compose.components.resources)
+            // Required by the Compose compiler that the resources plugin needs; no UI libraries.
+            implementation(libs.compose.runtime)
         }
         androidMain.dependencies {
             implementation(libs.sqldelight.android.driver)
@@ -54,4 +61,8 @@ sqldelight {
             packageName.set("app.poledance.data.catalog.db")
         }
     }
+}
+
+compose.resources {
+    packageOfResClass = "app.poledance.data.catalog.resources"
 }

@@ -21,3 +21,6 @@ SELECT element.*, search_term.source, search_term.text_normalized, search_term.d
 FROM search_term
 JOIN element ON element.id = search_term.element_id
 WHERE search_term MATCH :match;
+
+deleteAll:
+DELETE FROM search_term;

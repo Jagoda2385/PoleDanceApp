@@ -49,6 +49,12 @@ class CatalogRepository(
         elements: List<Element>,
     ) = withContext(Dispatchers.IO) {
         database.transaction {
+            // Pusta baza liczy się jak rewizja 0; równa albo niższa rewizja niczego nie zmienia.
+            val stored = database.catalogMetaQueries.selectRevision().executeAsOneOrNull() ?: 0L
+            if (revision <= stored) return@transaction
+            // Rewizja to cały katalog: nowa zastępuje poprzednią w całości.
+            database.searchTermQueries.deleteAll()
+            database.elementQueries.deleteAll()
             elements.forEach { element ->
                 database.elementQueries.insertElement(
                     id = element.id.value,
@@ -68,6 +74,7 @@ class CatalogRepository(
                     )
                 }
             }
+            database.catalogMetaQueries.upsertRevision(revision.toLong())
         }
     }
 

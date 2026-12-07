@@ -1,0 +1,306 @@
+{
+  "revision": 1,
+  "elements": [
+    {
+      "id": "f5437db0-f121-40dd-a280-1efdf6efe829",
+      "kind": "MOVE",
+      "poles": [
+        "STATIC"
+      ],
+      "level": 3,
+      "name": {
+        "pl": "Gemini",
+        "en": "Gemini"
+      },
+      "aliases": [
+        {
+          "text": "Closed Scorpio",
+          "lang": "en"
+        },
+        {
+          "text": "Seahorse",
+          "lang": "en"
+        }
+      ],
+      "instructions": [
+        {
+          "pl": "Pozycja startowa i chwyt (do uzupełnienia)",
+          "en": "Starting position and grip (to be completed)"
+        },
+        {
+          "pl": "Wejście w figurę (do uzupełnienia)",
+          "en": "Getting into the move (to be completed)"
+        },
+        {
+          "pl": "Pozycja końcowa i bezpieczne wyjście (do uzupełnienia)",
+          "en": "Final position and safe exit (to be completed)"
+        }
+      ],
+      "cautions": {
+        "pl": "Na co uważać (do uzupełnienia)",
+        "en": "What to watch out for (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "c64c3f6f-6c15-427c-8b4b-6f1e4c82a1a9",
+      "kind": "MOVE",
+      "poles": [
+        "STATIC",
+        "SPIN"
+      ],
+      "level": 1,
+      "name": {
+        "pl": "Fireman spin",
+        "en": "Fireman spin"
+      },
+      "aliases": [
+        {
+          "text": "Strażak",
+          "lang": "pl"
+        }
+      ],
+      "instructions": [
+        {
+          "pl": "Pozycja startowa i chwyt (do uzupełnienia)",
+          "en": "Starting position and grip (to be completed)"
+        },
+        {
+          "pl": "Wejście w figurę (do uzupełnienia)",
+          "en": "Getting into the move (to be completed)"
+        },
+        {
+          "pl": "Pozycja końcowa i bezpieczne wyjście (do uzupełnienia)",
+          "en": "Final position and safe exit (to be completed)"
+        }
+      ],
+      "cautions": {
+        "pl": "Na co uważać (do uzupełnienia)",
+        "en": "What to watch out for (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "42399781-5e49-4a62-bfc7-d8c2ba087dcf",
+      "kind": "MOVE",
+      "poles": [
+        "STATIC",
+        "SPIN"
+      ],
+      "level": 1,
+      "name": {
+        "pl": "Front hook spin",
+        "en": "Front hook spin"
+      },
+      "aliases": [],
+      "instructions": [
+        {
+          "pl": "Pozycja startowa i chwyt (do uzupełnienia)",
+          "en": "Starting position and grip (to be completed)"
+        },
+        {
+          "pl": "Wejście w figurę (do uzupełnienia)",
+          "en": "Getting into the move (to be completed)"
+        },
+        {
+          "pl": "Pozycja końcowa i bezpieczne wyjście (do uzupełnienia)",
+          "en": "Final position and safe exit (to be completed)"
+        }
+      ],
+      "cautions": {
+        "pl": "Na co uważać (do uzupełnienia)",
+        "en": "What to watch out for (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "120c345d-081f-4324-92cd-02755526e86c",
+      "kind": "MOVE",
+      "poles": [
+        "STATIC",
+        "SPIN"
+      ],
+      "level": 2,
+      "name": {
+        "pl": "Chair spin",
+        "en": "Chair spin"
+      },
+      "aliases": [],
+      "instructions": [
+        {
+          "pl": "Pozycja startowa i chwyt (do uzupełnienia)",
+          "en": "Starting position and grip (to be completed)"
+        },
+        {
+          "pl": "Wejście w figurę (do uzupełnienia)",
+          "en": "Getting into the move (to be completed)"
+        },
+        {
+          "pl": "Pozycja końcowa i bezpieczne wyjście (do uzupełnienia)",
+          "en": "Final position and safe exit (to be completed)"
+        }
+      ],
+      "cautions": {
+        "pl": "Na co uważać (do uzupełnienia)",
+        "en": "What to watch out for (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "c4f048e4-f23e-4c33-b583-4dd0b6d3c779",
+      "kind": "MOVE",
+      "poles": [
+        "STATIC",
+        "SPIN"
+      ],
+      "level": 2,
+      "name": {
+        "pl": "Back hook spin",
+        "en": "Back hook spin"
+      },
+      "aliases": [],
+      "instructions": [
+        {
+          "pl": "Pozycja startowa i chwyt (do uzupełnienia)",
+          "en": "Starting position and grip (to be completed)"
+        },
+        {
+          "pl": "Wejście w figurę (do uzupełnienia)",
+          "en": "Getting into the move (to be completed)"
+        },
+        {
+          "pl": "Pozycja końcowa i bezpieczne wyjście (do uzupełnienia)",
+          "en": "Final position and safe exit (to be completed)"
+        }
+      ],
+      "cautions": {
+        "pl": "Na co uważać (do uzupełnienia)",
+        "en": "What to watch out for (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "208e863b-e917-4256-b06e-902d2447bf3e",
+      "kind": "TRICK",
+      "poles": [
+        "STATIC"
+      ],
+      "level": 5,
+      "name": {
+        "pl": "Fonji",
+        "en": "Fonji"
+      },
+      "aliases": [],
+      "instructions": [
+        {
+          "pl": "Wejście (do uzupełnienia)",
+          "en": "Entry (to be completed)"
+        },
+        {
+          "pl": "Wykonanie (do uzupełnienia)",
+          "en": "Execution (to be completed)"
+        },
+        {
+          "pl": "Lądowanie (do uzupełnienia)",
+          "en": "Landing (to be completed)"
+        }
+      ],
+      "spotting": {
+        "pl": "Asekuracja (do uzupełnienia)",
+        "en": "Spotting (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "06d648ed-1d1e-4e3d-b287-176d2b27e7ed",
+      "kind": "TRANSITION",
+      "poles": [
+        "STATIC",
+        "SPIN"
+      ],
+      "level": 1,
+      "name": {
+        "pl": "Fireman spin → Front hook spin",
+        "en": "Fireman spin → Front hook spin"
+      },
+      "aliases": [],
+      "fromId": "c64c3f6f-6c15-427c-8b4b-6f1e4c82a1a9",
+      "toId": "42399781-5e49-4a62-bfc7-d8c2ba087dcf",
+      "instructions": [
+        {
+          "pl": "Przejście z pozycji końcowej (do uzupełnienia)",
+          "en": "Moving from the final position (to be completed)"
+        }
+      ],
+      "cautions": {
+        "pl": "Na co uważać (do uzupełnienia)",
+        "en": "What to watch out for (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "f94d81a4-36d5-4a0e-9891-837e59efecae",
+      "kind": "COMBO",
+      "poles": [
+        "STATIC"
+      ],
+      "level": 1,
+      "name": {
+        "pl": "Combo spinów",
+        "en": "Spin combo"
+      },
+      "aliases": [],
+      "steps": [
+        {
+          "elementId": "c64c3f6f-6c15-427c-8b4b-6f1e4c82a1a9"
+        },
+        {
+          "elementId": "06d648ed-1d1e-4e3d-b287-176d2b27e7ed"
+        },
+        {
+          "elementId": "42399781-5e49-4a62-bfc7-d8c2ba087dcf"
+        }
+      ],
+      "tips": {
+        "pl": "Wskazówki (do uzupełnienia)",
+        "en": "Tips (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    },
+    {
+      "id": "3bbd5354-fb5e-4325-b99f-5018f78a1cca",
+      "kind": "COMBO",
+      "poles": [
+        "SPIN"
+      ],
+      "level": 2,
+      "name": {
+        "pl": "Płynny spin",
+        "en": "Flowing spin"
+      },
+      "aliases": [],
+      "steps": [
+        {
+          "elementId": "120c345d-081f-4324-92cd-02755526e86c"
+        },
+        {
+          "elementId": "c4f048e4-f23e-4c33-b583-4dd0b6d3c779"
+        }
+      ],
+      "tips": {
+        "pl": "Wskazówki (do uzupełnienia)",
+        "en": "Tips (to be completed)"
+      },
+      "updatedAt": "2026-12-07T12:00:00Z",
+      "deletedAt": null
+    }
+  ]
+}
