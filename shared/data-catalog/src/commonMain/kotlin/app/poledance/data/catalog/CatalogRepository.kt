@@ -22,6 +22,13 @@ data class ElementSummary(
     val level: Int,
 )
 
+/** Filtry katalogu; null oznacza brak ograniczenia. Filtry łączą się (koniunkcja). */
+data class CatalogFilter(
+    val kind: Kind? = null,
+    val pole: Pole? = null,
+    val level: Int? = null,
+)
+
 data class SearchHit(
     val element: ElementSummary,
     /** Alias, przez który element się znalazł, gdy nie trafiła żadna nazwa („Inna nazwa: …”). */
@@ -60,6 +67,15 @@ class CatalogRepository(
             }
         }
     }
+
+    suspend fun elements(filter: CatalogFilter): List<ElementSummary> =
+        withContext(Dispatchers.IO) {
+            database.elementQueries
+                .filtered(kind = filter.kind?.name, pole = filter.pole?.name, level = filter.level?.toLong())
+                .executeAsList()
+                .map { summary(it.id, it.kind, it.level, it.pole_static, it.pole_spin, it.name_pl, it.name_en) }
+                .sortedBy { normalize(it.name.pl) }
+        }
 
     suspend fun search(query: String): List<SearchHit> =
         withContext(Dispatchers.IO) {
@@ -108,15 +124,24 @@ private fun List<Search>.toHit(): SearchHit {
     )
 }
 
-private fun Search.toSummary() =
-    ElementSummary(
-        id = ElementId(id),
-        kind = Kind.valueOf(kind),
-        name = LocalizedText(name_pl, name_en),
-        poles =
-            buildSet {
-                if (pole_static == 1L) add(Pole.STATIC)
-                if (pole_spin == 1L) add(Pole.SPIN)
-            },
-        level = level.toInt(),
-    )
+private fun Search.toSummary() = summary(id, kind, level, pole_static, pole_spin, name_pl, name_en)
+
+private fun summary(
+    id: String,
+    kind: String,
+    level: Long,
+    poleStatic: Long,
+    poleSpin: Long,
+    namePl: String,
+    nameEn: String?,
+) = ElementSummary(
+    id = ElementId(id),
+    kind = Kind.valueOf(kind),
+    name = LocalizedText(namePl, nameEn),
+    poles =
+        buildSet {
+            if (poleStatic == 1L) add(Pole.STATIC)
+            if (poleSpin == 1L) add(Pole.SPIN)
+        },
+    level = level.toInt(),
+)

@@ -125,6 +125,13 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - Zapytanie: każde słowo po normalizacji staje się prefiksem (`słowo*`), wszystkie słowa muszą wystąpić. Kolejność według kryterium 11 jest liczona w Kotlinie na wynikach z FTS (katalog ma dziesiątki do setek elementów, więc to wystarczy): dokładnie nazwa PL lub EN, początek nazwy, słowo dalej w nazwie, tylko Alias; w obrębie poziomu alfabetycznie według nazwy PL.
 - `CatalogRepository.search(query)` zwraca płaską listę trafień (krótki opis elementu i `matchedAlias`, wypełniony tylko przy trafieniu wyłącznie przez Alias). Grupowanie według Rodzaju robi ekran; grupa „Combo z …” korzysta z osobnej metody `combosWith(elementId)`, wspólnej z kartą Figury.
 
+## Filtry
+
+- `CatalogRepository.elements(filter: CatalogFilter)`, gdzie `CatalogFilter(kind, pole, level)`; każde pole może być puste i wtedy nie ogranicza listy. Filtry łączą się (koniunkcja) w zapytaniu SQL.
+- Poziom to jedna wartość (1–6), nie zakres.
+- Lista jest alfabetyczna według nazwy PL po `normalize`, żeby „Łódź” stała przy „L”. Gdy ekran dostanie język interfejsu, wersja EN sortuje według nazwy angielskiej (to samo dotyczy alfabetycznej części kolejności wyszukiwania).
+- Zapamiętanie filtrów (kryterium 6) i liczniki w zakładkach należą do ekranu.
+
 ## Moduły i warstwy
 
 Kotlin Multiplatform, jeden projekt Gradle:

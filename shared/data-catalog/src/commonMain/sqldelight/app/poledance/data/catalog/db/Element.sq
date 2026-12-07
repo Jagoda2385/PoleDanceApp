@@ -13,3 +13,13 @@ CREATE TABLE element (
 insertElement:
 INSERT INTO element(id, kind, level, pole_static, pole_spin, name_pl, name_en)
 VALUES (?, ?, ?, ?, ?, ?, ?);
+
+-- Kolejność alfabetyczną liczy Kotlin, bo SQL nie zna normalize (np. „Ł” obok „L”).
+filtered:
+SELECT * FROM element
+WHERE (:kind IS NULL OR kind = :kind)
+  -- Element na obie rurki ma obie flagi, więc pasuje do każdej wybranej rurki.
+  AND (:pole IS NULL
+       OR (:pole = 'STATIC' AND pole_static = 1)
+       OR (:pole = 'SPIN' AND pole_spin = 1))
+  AND (:level IS NULL OR level = :level);
