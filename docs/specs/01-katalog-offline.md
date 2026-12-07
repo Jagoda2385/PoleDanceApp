@@ -120,7 +120,7 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 
 ## Normalizacja i wyszukiwanie
 
-- `normalize(text)`: małe litery, usunięcie znaków diakrytycznych przez dekompozycję Unicode, ręczna zamiana `ł → l`, zamiana myślników i znaków interpunkcyjnych na spacje, zwinięcie wielu spacji. Jedna funkcja w module domeny, używana przy budowaniu indeksu i przy zapytaniu.
+- `normalize(text)`: małe litery, zamiana liter ze znakami diakrytycznymi na litery podstawowe według tabeli (polskie, w tym `ł → l`, oraz popularne akcenty łacińskie, np. „Fouetté”); tabela zamiast dekompozycji Unicode, bo wspólny kod Kotlina jej nie ma, a tabela działa identycznie na każdej platformie, zamiana myślników i znaków interpunkcyjnych na spacje, zwinięcie wielu spacji. Jedna funkcja w module domeny, używana przy budowaniu indeksu i przy zapytaniu.
 - Indeks FTS5 w bazie katalogu: jedna tabela z kolumnami `element_id`, `source` (NAME_PL, NAME_EN, ALIAS), `text_normalized`, `display_text`.
 - Zapytanie: każde słowo po normalizacji staje się prefiksem (`słowo*`), wszystkie słowa muszą wystąpić. Kolejność według kryterium 11 jest liczona w Kotlinie na wynikach z FTS (katalog ma dziesiątki do setek elementów, więc to wystarczy).
 

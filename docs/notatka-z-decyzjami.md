@@ -174,6 +174,7 @@ Do ustalenia przed startem kodowania lub w pierwszych tygodniach:
 
 | Data | Decyzja | Uzasadnienie |
 |---|---|---|
+| 7.12.2026 | Combo nie zaczyna się ani nie kończy Przejściem; walidacja katalogu zgłasza takie combo. Normalizacja wyszukiwania przez tabelę zamian liter zamiast dekompozycji Unicode | Przejście łączy dwa kroki, więc potrzebuje sąsiada z obu stron; wspólny kod Kotlina nie ma dekompozycji Unicode, a tabela działa tak samo na każdej platformie |
 | 7.12.2026 | Szkielet projektu: Kotlin 2.5, Compose Multiplatform 1.13, AGP 9.5 (compileSdk 37.2, targetSdk 36, minSdk 26), SQLDelight 2.4, Gradle 9.9, ktlint; minimalny iOS 18.5; moduł zbiorczy `shared/app` buduje framework iOS; identyfikator aplikacji `app.poledance` tymczasowy do wyboru nazwy | Najnowsze stabilne wersje sprawdzone buildem na Androidzie i iOS; biblioteki Compose 1.13 wymagają compileSdk 37.1+ |
 | 7.12.2026 | Specyfikacja kawałka 1 zaakceptowana ([docs/specs/01-katalog-offline.md](specs/01-katalog-offline.md)): 10 elementów w startowej kopii katalogu, publiczne repozytorium, język interfejsu według telefonu | Każdy rodzaj sprawdzony od początku; darmowe CI na macOS; repozytorium widoczne dla rekruterów |
 | 7.12.2026 | Najpierw telefon, chmura jako kopia (ADR 0003); dwie bazy w telefonie od pierwszego dnia (katalog i dane użytkowniczki), bez `ownerId` w MVP | Działa bez zasięgu; konta później bez przepisywania warstwy danych |

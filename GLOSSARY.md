@@ -27,7 +27,7 @@ Element złożony z uporządkowanej listy Kroków.
 _Unikaj_: sekwencja, układ, flow
 
 **Krok** (Step):
-Jedna pozycja w combo: Figura, Trick albo Przejście, nigdy inne Combo; ten sam element może wystąpić w combo wiele razy, a Przejście stojące w combo musi pasować „z” i „do” do sąsiednich kroków.
+Jedna pozycja w combo: Figura, Trick albo Przejście, nigdy inne Combo; ten sam element może wystąpić w combo wiele razy, a Przejście stojące w combo musi pasować „z” i „do” do sąsiednich kroków, więc combo nie zaczyna się ani nie kończy Przejściem.
 _Unikaj_: krok jako punkt opisu wykonania (to Punkt Instrukcji)
 
 **Instrukcja** (Instructions):
