@@ -171,6 +171,14 @@ Teksty wielojęzyczne mają postać `{ "pl": "…", "en": "…" }`, gdzie `pl` j
 - Grupy: Figury, Tricki, Przejścia, Combo, a potem „Combo z <nazwa>” dla każdej znalezionej Figury, która występuje w combo. Nagłówek ma licznik („Figury · 1”). Zakładka Combo pokazuje też grupy „Combo z …”; pusta zakładka pokazuje „Brak wyników w tej kategorii.”, a na dole zawsze jest „Nie ma tego, czego szukasz?” (bez przycisku, kryterium 13).
 - Test UI (Compose na JVM): wpisanie Aliasu pokazuje element z „Inna nazwa”, a dotknięcie wyniku otwiera jego kartę; osobny test karty sprawdza nazwę, Inne nazwy i Instrukcję.
 
+## Dolne menu
+
+- Makieta `Main`: ciemna „pigułka” u dołu ekranu z zakładkami Katalog, Konspekty i Moje; wybrana zakładka ma ikonę i nazwę na jasnym tle, pozostałe tylko ikonę (z opisem dla czytnika ekranu).
+- Konspekty i Moje prowadzą do ekranu „Wkrótce” z nazwą zakładki i zapowiedzią; prawdziwe ekrany dojdą w kawałkach 4 i 3.
+- Jeden stos ekranów z Katalogiem na dnie: wybór zakładki zostawia na stosie tylko Katalog i dokłada ekran zakładki, więc „wstecz” z Konspektów albo Moich wraca do Katalogu. Katalog nie jest tworzony od nowa, więc zachowuje filtry i pozycję listy. Osobny stos dla każdej zakładki nie jest potrzebny, dopóki zakładki nie mają własnych podekranów.
+- Menu widać tylko na ekranach głównych zakładek; karty elementów i Szukaj (otwierany z klawiaturą) go nie mają. Lista katalogu kończy się nad menu, więc ostatni wiersz nie jest zasłonięty.
+- Menu i ekran „Wkrótce” są w `shared/app`, bo menu zna wszystkie funkcje; rysowanie ikon z makiety (`strokeIcon`) przeszło do `shared/designsystem`, wspólne dla menu i ekranów katalogu.
+
 ## Karty elementów
 
 - Treść karty jest w kolumnie `body` tabeli `element`: cały element w formacie `catalog.json`, czytany tym samym parserem. Treść jest tylko do odczytu i zawsze pokazywana w całości, więc osobne tabele nic by nie dały; relacje, po których szukamy, mają własne tabele (`combo_step`).

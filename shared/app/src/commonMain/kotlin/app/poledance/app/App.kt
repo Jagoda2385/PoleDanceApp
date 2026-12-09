@@ -1,5 +1,11 @@
 package app.poledance.app
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -7,13 +13,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import app.poledance.app.resources.Res
+import app.poledance.app.resources.lesson_plans_soon
+import app.poledance.app.resources.mine_soon
+import app.poledance.app.resources.tab_lesson_plans
+import app.poledance.app.resources.tab_mine
 import app.poledance.data.catalog.CatalogRepository
 import app.poledance.data.catalog.loadBundledCatalog
 import app.poledance.designsystem.PoleDanceTheme
@@ -27,6 +43,7 @@ import app.poledance.feature.catalog.SearchRoute
 import app.poledance.feature.catalog.SearchViewModel
 import app.poledance.feature.catalog.StartScreen
 import app.poledance.feature.catalog.StartStore
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** Korzeń aplikacji; zależności tworzy punkt startowy platformy (Android, iOS), raz na proces. */
@@ -59,6 +76,33 @@ private fun Navigation(
     val scope = rememberCoroutineScope()
     val language = LocalLocale.current.language
     val openElement: (ElementId) -> Unit = { backStack.add(Screen.Element(it.value)) }
+    Box(Modifier.fillMaxSize()) {
+        Screens(backStack, scope, language, openElement, catalogRepository, catalogFilterStore, startStore)
+        // Menu leży nad ekranem tylko na ekranach głównych zakładek; karty i Szukaj go nie mają.
+        tabOnTop(backStack)?.let { tab ->
+            val bottomInset = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+            MainMenu(
+                selected = tab,
+                onSelect = { backStack.selectTab(it) },
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 22.dp, end = 22.dp, bottom = bottomInset.coerceAtLeast(22.dp)),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Screens(
+    backStack: NavBackStack<NavKey>,
+    scope: CoroutineScope,
+    language: String,
+    openElement: (ElementId) -> Unit,
+    catalogRepository: CatalogRepository,
+    catalogFilterStore: CatalogFilterStore,
+    startStore: StartStore,
+) {
     NavDisplay(
         backStack = backStack,
         onBack = { backStack.removeLastOrNull() },
@@ -90,6 +134,7 @@ private fun Navigation(
                             ) { CatalogViewModel(catalogRepository, catalogFilterStore, language) },
                         onSearchClick = { backStack.add(Screen.Search) },
                         onElementClick = openElement,
+                        bottomOverlay = MainMenuSpace,
                     )
                 }
                 entry<Screen.Search> {
@@ -101,6 +146,12 @@ private fun Navigation(
                         onBack = { backStack.removeLastOrNull() },
                         onElementClick = openElement,
                     )
+                }
+                entry<Screen.LessonPlans> {
+                    ComingSoonScreen(Res.string.tab_lesson_plans, Res.string.lesson_plans_soon)
+                }
+                entry<Screen.Mine> {
+                    ComingSoonScreen(Res.string.tab_mine, Res.string.mine_soon)
                 }
                 entry<Screen.Element> { screen ->
                     val id = ElementId(screen.id)

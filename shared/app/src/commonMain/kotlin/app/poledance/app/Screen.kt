@@ -19,6 +19,14 @@ sealed interface Screen : NavKey {
     @Serializable
     data object Search : Screen
 
+    /** Zakładka Konspekty; do kawałka 4 ekran „Wkrótce”. */
+    @Serializable
+    data object LessonPlans : Screen
+
+    /** Zakładka Moje; do kawałka 3 ekran „Wkrótce”. */
+    @Serializable
+    data object Mine : Screen
+
     /** Karta elementu; id jako tekst, bo wpis na stosie musi dać się zapisać. */
     @Serializable
     data class Element(
@@ -38,6 +46,8 @@ internal val screenSaveConfiguration =
                     subclass(Screen.Start::class, Screen.Start.serializer())
                     subclass(Screen.Catalog::class, Screen.Catalog.serializer())
                     subclass(Screen.Search::class, Screen.Search.serializer())
+                    subclass(Screen.LessonPlans::class, Screen.LessonPlans.serializer())
+                    subclass(Screen.Mine::class, Screen.Mine.serializer())
                     subclass(Screen.Element::class, Screen.Element.serializer())
                 }
             }
