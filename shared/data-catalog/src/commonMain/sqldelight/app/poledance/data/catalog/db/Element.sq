@@ -18,6 +18,10 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 selectBody:
 SELECT body FROM element WHERE id = ?;
 
+-- Dla ekranu Moje: elementy o id z user.db; tych, których nie ma w katalogu, po prostu nie ma w wyniku.
+withIds:
+SELECT * FROM element WHERE id IN ?;
+
 -- Kolejność alfabetyczną liczy Kotlin, bo SQL nie zna normalize (np. „Ł” obok „L”).
 filtered:
 SELECT * FROM element
