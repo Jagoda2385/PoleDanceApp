@@ -1,0 +1,26 @@
+-- Notatka do elementu: osobna tabela, a nie kolumna przy statusie, bo „wygrywa nowszy updatedAt”
+-- działa na całym rekordzie i zmiana statusu na jednym telefonie zgubiłaby notatkę z drugiego.
+CREATE TABLE element_note (
+    element_id TEXT NOT NULL PRIMARY KEY,
+    text TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+noteOf:
+SELECT text FROM element_note WHERE element_id = ? AND deleted_at IS NULL;
+
+insertIfMissing:
+INSERT OR IGNORE INTO element_note(element_id, text, created_at, updated_at, deleted_at)
+VALUES (:elementId, :text, :now, :now, NULL);
+
+setNote:
+UPDATE element_note
+SET text = :text, updated_at = :now, deleted_at = NULL
+WHERE element_id = :elementId;
+
+deleteNote:
+UPDATE element_note
+SET deleted_at = :now, updated_at = :now
+WHERE element_id = :elementId AND deleted_at IS NULL;
