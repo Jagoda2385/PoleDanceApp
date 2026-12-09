@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.poledance.designsystem.PoleDanceIcons
 import app.poledance.designsystem.PoleDanceTheme
 import app.poledance.feature.catalog.resources.Res
 import app.poledance.feature.catalog.resources.app_name
@@ -124,7 +125,7 @@ private fun StartButton(onClick: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    CatalogIcons.Transition,
+                    PoleDanceIcons.Transition,
                     contentDescription = null,
                     tint = colors.inverseSurface,
                     modifier = Modifier.size(18.dp),

@@ -11,17 +11,12 @@
     <string name="kind_tricks">Tricks</string>
     <string name="kind_combos">Combos</string>
     <string name="kind_transitions">Transitions</string>
-    <string name="kind_move">Move</string>
-    <string name="kind_trick">Trick</string>
-    <string name="kind_transition">Transition</string>
-    <string name="kind_combo">Combo</string>
     <string name="kind_exercise">Exercise</string>
     <string name="pole_static">Static</string>
     <string name="pole_spin">Spin</string>
     <string name="level_filter">Level</string>
     <string name="level_filter_selected">Level %1$d</string>
     <string name="level_all">All levels</string>
-    <string name="level_of_six">Level %1$d/6</string>
     <string name="empty_for_filters">Nothing here for these filters.</string>
     <string name="search_hint">Search the catalog</string>
     <string name="search_placeholder">Gemini, Fonji, Fireman spin…</string>

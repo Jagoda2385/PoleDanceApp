@@ -43,7 +43,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poledance.data.catalog.ElementSummary
+import app.poledance.designsystem.PoleDanceIcons
 import app.poledance.designsystem.PoleDanceTheme
+import app.poledance.designsystem.kindName
+import app.poledance.designsystem.levelText
 import app.poledance.domain.Combo
 import app.poledance.domain.Element
 import app.poledance.domain.ElementId
@@ -67,7 +70,6 @@ import app.poledance.feature.catalog.resources.from_element
 import app.poledance.feature.catalog.resources.how_to_do_it
 import app.poledance.feature.catalog.resources.how_to_get_in
 import app.poledance.feature.catalog.resources.how_to_transition
-import app.poledance.feature.catalog.resources.level_of_six
 import app.poledance.feature.catalog.resources.other_names
 import app.poledance.feature.catalog.resources.pole_spin
 import app.poledance.feature.catalog.resources.pole_static
@@ -235,9 +237,9 @@ private fun Header(
         Text(
             stringResource(
                 Res.string.card_meta,
-                stringResource(element.kind.label()),
+                kindName(element.kind),
                 stringResource(poleLabel(element.poles)),
-                stringResource(Res.string.level_of_six, element.level),
+                levelText(element.level),
             ),
             fontSize = 13.sp,
             color = colors.onSurfaceVariant,
@@ -432,13 +434,13 @@ private fun Sequence(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        stringResource(step.kind.label()),
+                        kindName(step.kind),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(step.name.inLanguage(language), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Icon(CatalogIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(PoleDanceIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -466,7 +468,7 @@ private fun LinkRow(
             Text(label, fontSize = 12.sp, color = colors.onSurfaceVariant)
             Text(name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
-        Icon(CatalogIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(PoleDanceIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
     }
 }
 

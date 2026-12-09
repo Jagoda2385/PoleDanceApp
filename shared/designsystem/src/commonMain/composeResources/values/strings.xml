@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kind_move">Move</string>
+    <string name="kind_trick">Trick</string>
+    <string name="kind_transition">Transition</string>
+    <string name="kind_combo">Combo</string>
+    <string name="kind_exercise">Exercise</string>
+    <string name="level_of_six">Level %1$d/6</string>
+</resources>
