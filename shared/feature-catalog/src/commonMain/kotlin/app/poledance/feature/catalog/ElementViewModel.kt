@@ -54,6 +54,7 @@ class ElementViewModel(
     private val id: ElementId,
     private val appScope: CoroutineScope,
     private val language: String = "pl",
+    private val noteSaveDelayMs: Long = NOTE_SAVE_DELAY_MS,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<ElementUiState>(ElementUiState.Loading)
     val state: StateFlow<ElementUiState> = mutableState.asStateFlow()
@@ -117,9 +118,18 @@ class ElementViewModel(
         scheduledSave?.cancel()
         scheduledSave =
             viewModelScope.launch {
-                delay(NOTE_SAVE_DELAY_MS)
+                delay(noteSaveDelayMs)
                 saveNote()
             }
+    }
+
+    /**
+     * Zapisuje od razu to, co czeka na przerwę w pisaniu. Ekran woła to, gdy aplikacja idzie
+     * w tło: system może ją potem zamknąć bez [onCleared], a wtedy końcówka notatki by przepadła.
+     */
+    fun saveNoteNow() {
+        scheduledSave?.cancel()
+        saveNote()
     }
 
     /**
@@ -139,6 +149,6 @@ class ElementViewModel(
 
     /** Wyjście z karty zapisuje od razu to, co jeszcze czekało na przerwę w pisaniu. */
     override fun onCleared() {
-        saveNote()
+        saveNoteNow()
     }
 }

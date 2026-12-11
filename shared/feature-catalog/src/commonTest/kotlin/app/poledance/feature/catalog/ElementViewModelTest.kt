@@ -153,6 +153,22 @@ class ElementViewModelTest {
         }
 
     @Test
+    fun goingToTheBackgroundSavesWithoutWaitingForAPause() =
+        runTest {
+            val learning = inMemoryLearningRepository(UnconfinedTestDispatcher(testScheduler))
+            val viewModel = viewModelFor(gemini.id, gemini, learning = learning)
+
+            viewModel.onNoteChange("Zaraz zamknę aplikację")
+            viewModel.saveNoteNow()
+            runCurrent()
+            assertEquals("Zaraz zamknę aplikację", learning.note(gemini.id).first())
+
+            // Zaplanowany wcześniej zapis nie wraca później ze starszym tekstem.
+            advanceTimeBy(NOTE_SAVE_DELAY_MS * 2)
+            assertEquals("Zaraz zamknę aplikację", learning.note(gemini.id).first())
+        }
+
+    @Test
     fun savedNoteIsShownAndTooLongTextIsCut() =
         runTest {
             val learning = inMemoryLearningRepository(UnconfinedTestDispatcher(testScheduler))

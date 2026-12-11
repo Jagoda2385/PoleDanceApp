@@ -42,6 +42,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.poledance.data.catalog.ElementSummary
 import app.poledance.designsystem.PoleDanceIcons
 import app.poledance.designsystem.PoleDanceTheme
@@ -96,6 +98,8 @@ fun ElementRoute(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
+    // Aplikacja w tle (albo karta zasłonięta): notatka zapisuje się od razu, bez czekania na przerwę w pisaniu.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveNoteNow() }
     ElementScreen(
         state = state,
         note = viewModel.note,

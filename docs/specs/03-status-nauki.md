@@ -33,7 +33,7 @@ Status na karcie:
 Notatka:
 
 5. Karta ma na końcu pole „Twoja notatka” z podpowiedzią „Np. na lewą stronę wychodzi mi lepiej”.
-6. Notatka zapisuje się sama, bez przycisku: po chwili przerwy w pisaniu i przy wyjściu z karty. Zamknięcie aplikacji zaraz po pisaniu nie gubi tekstu.
+6. Notatka zapisuje się sama, bez przycisku: po chwili przerwy w pisaniu, przy wyjściu z karty i przy przejściu aplikacji w tło. Zamknięcie aplikacji zaraz po pisaniu nie gubi tekstu.
 7. Notatka jest niezależna od statusu: można ją dodać do elementu nieoznaczonego, a zdjęcie statusu jej nie usuwa.
 8. Notatka to zwykły tekst do 2000 znaków. Od 1800 znaków pod polem widać licznik („1850/2000”); dalszego tekstu nie da się wpisać.
 9. Usunięcie całego tekstu usuwa notatkę.
@@ -117,7 +117,7 @@ CREATE TABLE element_note (
 
 - Kolejność jak w makiecie `Figura`: po „Zobacz film” jest „Twój status”, a na końcu karty „Twoja notatka”. Tak samo na kartach Tricku, Przejścia i Combo.
 - Przełącznik: grupa trzech przycisków (rola przełącznika, stan „wybrany” dla czytnika ekranu), wybrany ciemny jak w makiecie.
-- Notatka: `ElementViewModel` trzyma tekst pola u siebie i zapisuje go 500 ms po ostatniej zmianie oraz w `onCleared`, więc zapis nie czeka na bazę przy każdej literze. Zapis zaplanowany przed zamknięciem aplikacji kończy się w zakresie aplikacji, nie ekranu.
+- Notatka: `ElementViewModel` trzyma tekst pola u siebie i zapisuje go 500 ms po ostatniej zmianie, w `onCleared` oraz od razu przy przejściu aplikacji w tło (`ON_STOP` cyklu życia karty), więc zapis nie czeka na bazę przy każdej literze. Przejście w tło jest potrzebne, bo system może potem zamknąć aplikację bez `onCleared`. Sam zapis idzie w zakresie aplikacji, nie ekranu, więc zamknięcie karty go nie przerywa.
 - Karta „nie znaleziono” (element wycofany) nie pokazuje statusu ani notatki.
 
 ## Ekran Moje
