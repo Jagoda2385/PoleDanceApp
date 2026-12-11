@@ -6,4 +6,7 @@
     <string name="kind_combo">Combo</string>
     <string name="kind_exercise">Exercise</string>
     <string name="level_of_six">Level %1$d/6</string>
+    <string name="status_want">Want to learn</string>
+    <string name="status_learning">Learning</string>
+    <string name="status_know">Got it</string>
 </resources>

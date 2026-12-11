@@ -32,6 +32,7 @@ import app.poledance.app.resources.tab_lesson_plans
 import app.poledance.app.resources.tab_mine
 import app.poledance.data.catalog.CatalogRepository
 import app.poledance.data.catalog.loadBundledCatalog
+import app.poledance.data.user.LearningRepository
 import app.poledance.designsystem.PoleDanceTheme
 import app.poledance.domain.ElementId
 import app.poledance.feature.catalog.CatalogFilterStore
@@ -46,12 +47,17 @@ import app.poledance.feature.catalog.StartStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** Korzeń aplikacji; zależności tworzy punkt startowy platformy (Android, iOS), raz na proces. */
+/**
+ * Korzeń aplikacji; zależności tworzy punkt startowy platformy (Android, iOS), raz na proces.
+ * [appScope] żyje tyle co proces: kończą się w nim zapisy, których nie wolno przerwać zamknięciem ekranu.
+ */
 @Composable
 fun App(
     catalogRepository: CatalogRepository,
+    learningRepository: LearningRepository,
     catalogFilterStore: CatalogFilterStore,
     startStore: StartStore,
+    appScope: CoroutineScope,
 ) {
     PoleDanceTheme {
         // Przed pierwszym ekranem: wbudowany katalog trafia do bazy (przy pierwszym uruchomieniu
@@ -61,7 +67,16 @@ fun App(
             catalogRepository.loadBundledCatalog()
             firstScreen = if (startStore.wasSeen()) Screen.Catalog else Screen.Start
         }
-        firstScreen?.let { Navigation(it, catalogRepository, catalogFilterStore, startStore) }
+        firstScreen?.let {
+            Navigation(
+                it,
+                catalogRepository,
+                learningRepository,
+                catalogFilterStore,
+                startStore,
+                appScope,
+            )
+        }
     }
 }
 
@@ -69,15 +84,27 @@ fun App(
 private fun Navigation(
     firstScreen: Screen,
     catalogRepository: CatalogRepository,
+    learningRepository: LearningRepository,
     catalogFilterStore: CatalogFilterStore,
     startStore: StartStore,
+    appScope: CoroutineScope,
 ) {
     val backStack = rememberNavBackStack(screenSaveConfiguration, firstScreen)
     val scope = rememberCoroutineScope()
     val language = LocalLocale.current.language
     val openElement: (ElementId) -> Unit = { backStack.add(Screen.Element(it.value)) }
     Box(Modifier.fillMaxSize()) {
-        Screens(backStack, scope, language, openElement, catalogRepository, catalogFilterStore, startStore)
+        Screens(
+            backStack,
+            scope,
+            language,
+            openElement,
+            catalogRepository,
+            learningRepository,
+            catalogFilterStore,
+            startStore,
+            appScope,
+        )
         // Menu leży nad ekranem tylko na ekranach głównych zakładek; karty i Szukaj go nie mają.
         tabOnTop(backStack)?.let { tab ->
             val bottomInset = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
@@ -100,8 +127,10 @@ private fun Screens(
     language: String,
     openElement: (ElementId) -> Unit,
     catalogRepository: CatalogRepository,
+    learningRepository: LearningRepository,
     catalogFilterStore: CatalogFilterStore,
     startStore: StartStore,
+    appScope: CoroutineScope,
 ) {
     NavDisplay(
         backStack = backStack,
@@ -159,7 +188,7 @@ private fun Screens(
                         viewModel =
                             viewModel(
                                 key = "element-$language",
-                            ) { ElementViewModel(catalogRepository, id, language) },
+                            ) { ElementViewModel(catalogRepository, learningRepository, id, appScope, language) },
                         onBack = { backStack.removeLastOrNull() },
                         onElementClick = openElement,
                     )

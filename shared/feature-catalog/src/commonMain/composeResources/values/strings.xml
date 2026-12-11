@@ -55,4 +55,8 @@
     <string name="start_tagline">Your map of\npole dance moves</string>
     <string name="start_button">Get started</string>
     <string name="start_footer">No account needed · works offline</string>
+    <string name="your_status">Your status</string>
+    <string name="your_note">Your note</string>
+    <string name="note_placeholder">E.g. my left side is better</string>
+    <string name="note_counter">%1$d/%2$d</string>
 </resources>

@@ -51,6 +51,7 @@ import app.poledance.domain.Combo
 import app.poledance.domain.Element
 import app.poledance.domain.ElementId
 import app.poledance.domain.Kind
+import app.poledance.domain.LearningStatus
 import app.poledance.domain.LocalizedText
 import app.poledance.domain.Move
 import app.poledance.domain.Pole
@@ -95,14 +96,25 @@ fun ElementRoute(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
-    ElementScreen(state = state, onBack = onBack, onElementClick = onElementClick, modifier = modifier)
+    ElementScreen(
+        state = state,
+        note = viewModel.note,
+        onBack = onBack,
+        onElementClick = onElementClick,
+        onStatusClick = viewModel::onStatusClick,
+        onNoteChange = viewModel::onNoteChange,
+        modifier = modifier,
+    )
 }
 
 @Composable
 fun ElementScreen(
     state: ElementUiState,
+    note: String,
     onBack: () -> Unit,
     onElementClick: (ElementId) -> Unit,
+    onStatusClick: (LearningStatus) -> Unit,
+    onNoteChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -128,9 +140,19 @@ fun ElementScreen(
             }
         }
         when (state) {
-            ElementUiState.Loading -> Unit
-            ElementUiState.NotFound -> item { Muted(stringResource(Res.string.element_not_found)) }
-            is ElementUiState.Loaded -> card(state, language, onElementClick)
+            ElementUiState.Loading -> {
+                Unit
+            }
+
+            ElementUiState.NotFound -> {
+                item { Muted(stringResource(Res.string.element_not_found)) }
+            }
+
+            is ElementUiState.Loaded -> {
+                card(state, language, onElementClick, onStatusClick)
+                // Na końcu każdej karty, jak w makiecie Figura.
+                item(key = "note") { NoteField(note, onNoteChange) }
+            }
         }
     }
 }
@@ -139,10 +161,13 @@ private fun LazyListScope.card(
     state: ElementUiState.Loaded,
     language: String,
     onElementClick: (ElementId) -> Unit,
+    onStatusClick: (LearningStatus) -> Unit,
 ) {
     val element = state.element
     if (element !is Combo) item { PhotoPlaceholder() }
     item { Header(element, language) }
+    // Pod „Zobacz film”, jak w makiecie Figura.
+    item(key = "status") { StatusToggle(state.status, onStatusClick) }
     // Kryterium 18: tekst bez tłumaczenia jest po polsku, z informacją o tym.
     if (element.cardTexts().any { it.en == null } && language != "pl") {
         item { Muted(stringResource(Res.string.description_in_polish)) }

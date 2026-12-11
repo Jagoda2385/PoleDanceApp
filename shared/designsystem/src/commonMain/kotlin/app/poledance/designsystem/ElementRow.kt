@@ -37,7 +37,11 @@ import app.poledance.designsystem.resources.kind_move
 import app.poledance.designsystem.resources.kind_transition
 import app.poledance.designsystem.resources.kind_trick
 import app.poledance.designsystem.resources.level_of_six
+import app.poledance.designsystem.resources.status_know
+import app.poledance.designsystem.resources.status_learning
+import app.poledance.designsystem.resources.status_want
 import app.poledance.domain.Kind
+import app.poledance.domain.LearningStatus
 import app.poledance.domain.LocalizedText
 import org.jetbrains.compose.resources.stringResource
 
@@ -109,6 +113,17 @@ fun kindName(kind: Kind): String =
             Kind.TRANSITION -> Res.string.kind_transition
             Kind.COMBO -> Res.string.kind_combo
             Kind.EXERCISE -> Res.string.kind_exercise
+        },
+    )
+
+/** Nazwa Statusu nauki: „Chcę umieć”, „Uczę się”, „Umiem”. */
+@Composable
+fun learningStatusName(status: LearningStatus): String =
+    stringResource(
+        when (status) {
+            LearningStatus.WANT -> Res.string.status_want
+            LearningStatus.LEARNING -> Res.string.status_learning
+            LearningStatus.KNOW -> Res.string.status_know
         },
     )
 

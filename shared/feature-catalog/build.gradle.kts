@@ -32,6 +32,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.shared.domain)
             api(projects.shared.dataCatalog)
+            api(projects.shared.dataUser)
             implementation(projects.shared.designsystem)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
