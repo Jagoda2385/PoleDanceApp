@@ -70,7 +70,7 @@ _Unikaj_: prywatna figura, moja figura
 ## Nauka
 
 **Status nauki** (Learning status):
-Stan nauki elementu przez użytkowniczkę: Chcę umieć, Uczę się albo Umiem; mają go Figura, Trick, Przejście i Combo, zarówno z Katalogu, jak i własne. Jeden status na element, niezależnie od Rurki; brak statusu oznacza element nieoznaczony.
+Stan nauki elementu przez użytkowniczkę: Chcę umieć (Want to learn), Uczę się (Learning) albo Umiem (Got it); mają go Figura, Trick, Przejście i Combo, zarówno z Katalogu, jak i własne. Jeden status na element, niezależnie od Rurki; brak statusu oznacza element nieoznaczony.
 _Unikaj_: Chcę się nauczyć, Nie umiem, postęp
 
 **Lista** (List):
