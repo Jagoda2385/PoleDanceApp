@@ -20,7 +20,7 @@ import app.poledance.designsystem.PoleDanceTheme
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Zakładka, której jeszcze nie ma (Konspekty, Moje): nazwa i zapowiedź, do czasu jej kawałka. */
+/** Zakładka, której jeszcze nie ma (Konspekty): nazwa i zapowiedź, do czasu jej kawałka. */
 @Composable
 internal fun ComingSoonScreen(
     title: StringResource,

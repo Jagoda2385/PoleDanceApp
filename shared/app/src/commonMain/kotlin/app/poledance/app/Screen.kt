@@ -23,7 +23,7 @@ sealed interface Screen : NavKey {
     @Serializable
     data object LessonPlans : Screen
 
-    /** Zakładka Moje; do kawałka 3 ekran „Wkrótce”. */
+    /** Zakładka Moje: Statusy nauki (kawałek 3), później listy i własne elementy. */
     @Serializable
     data object Mine : Screen
 

@@ -37,6 +37,7 @@ kotlin {
         commonMain.dependencies {
             // api: the Android app creates the catalog repository from data-catalog.
             api(projects.shared.featureCatalog)
+            implementation(projects.shared.featureMine)
             implementation(projects.shared.designsystem)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

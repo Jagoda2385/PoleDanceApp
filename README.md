@@ -16,7 +16,8 @@ Aplikacja mobilna (Android i iOS) dla społeczności pole dance: katalog figur z
 | `shared/data-catalog` | Baza katalogu (SQLDelight), wczytywanie katalogu |
 | `shared/data-user` | Baza danych użytkowniczki `user.db` (SQLDelight, migracje sprawdzane w CI): Status nauki i notatki |
 | `shared/designsystem` | Motyw, czcionki i wspólne elementy interfejsu (np. wiersz elementu) |
-| `shared/feature-catalog` | Ekrany katalogu (Compose Multiplatform) |
+| `shared/feature-catalog` | Ekrany katalogu i karty elementu ze Statusem nauki i notatką (Compose Multiplatform) |
+| `shared/feature-mine` | Zakładka Moje: elementy według Statusu nauki |
 | `shared/app` | Składa funkcje w aplikację; framework `Shared` dla iOS |
 | `androidApp` | Aplikacja na Androida |
 | `iosApp` | Aplikacja na iOS (projekt Xcode) |

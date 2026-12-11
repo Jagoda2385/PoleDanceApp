@@ -27,9 +27,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.poledance.app.resources.Res
 import app.poledance.app.resources.lesson_plans_soon
-import app.poledance.app.resources.mine_soon
 import app.poledance.app.resources.tab_lesson_plans
-import app.poledance.app.resources.tab_mine
 import app.poledance.data.catalog.CatalogRepository
 import app.poledance.data.catalog.loadBundledCatalog
 import app.poledance.data.user.LearningRepository
@@ -44,6 +42,8 @@ import app.poledance.feature.catalog.SearchRoute
 import app.poledance.feature.catalog.SearchViewModel
 import app.poledance.feature.catalog.StartScreen
 import app.poledance.feature.catalog.StartStore
+import app.poledance.feature.mine.MineRoute
+import app.poledance.feature.mine.MineViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -180,7 +180,12 @@ private fun Screens(
                     ComingSoonScreen(Res.string.tab_lesson_plans, Res.string.lesson_plans_soon)
                 }
                 entry<Screen.Mine> {
-                    ComingSoonScreen(Res.string.tab_mine, Res.string.mine_soon)
+                    MineRoute(
+                        viewModel = viewModel { MineViewModel(catalogRepository, learningRepository) },
+                        onElementClick = openElement,
+                        onGoToCatalog = { backStack.selectTab(Tab.Catalog) },
+                        bottomOverlay = MainMenuSpace,
+                    )
                 }
                 entry<Screen.Element> { screen ->
                     val id = ElementId(screen.id)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mine_title">Moje</string>
+    <string name="status_tiles">Statusy nauki</string>
+    <string name="tile_description">%1$s: %2$d</string>
+    <string name="empty_status">Oznacz element na jego karcie, a pojawi się tutaj.</string>
+    <string name="go_to_catalog">Przejdź do katalogu</string>
+</resources>
