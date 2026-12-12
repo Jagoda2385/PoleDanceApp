@@ -33,8 +33,17 @@ class ElementViewModelTest {
     @BeforeTest
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
+    /**
+     * ViewModele testu. Karta nasłuchuje statusu bez końca, więc każdy ViewModel trzeba zamknąć
+     * przed resetMain: inaczej jego praca w tle trafia na zresetowany Main w następnym teście.
+     */
+    private val viewModels = ViewModelStore()
+
     @AfterTest
-    fun tearDown() = Dispatchers.resetMain()
+    fun tearDown() {
+        viewModels.clear()
+        Dispatchers.resetMain()
+    }
 
     private val static = setOf(Pole.STATIC)
     private val gemini = Move(ElementId("gemini"), static, 3, LocalizedText("Gemini"))
@@ -56,7 +65,9 @@ class ElementViewModelTest {
         learning: LearningRepository = inMemoryLearningRepository(UnconfinedTestDispatcher(testScheduler)),
     ): ElementViewModel {
         val repository = inMemoryCatalogRepository().also { it.load(revision = 1, elements = catalog.toList()) }
-        return ElementViewModel(repository, learning, id, appScope = this)
+        return ElementViewModel(repository, learning, id, appScope = this).also {
+            viewModels.put("card-${viewModels.keys().size}", it)
+        }
     }
 
     private suspend fun ElementViewModel.loaded() = state.first { it !is ElementUiState.Loading }
@@ -141,11 +152,11 @@ class ElementViewModelTest {
     fun leavingTheCardSavesTheNoteAtOnce() =
         runTest {
             val learning = inMemoryLearningRepository(UnconfinedTestDispatcher(testScheduler))
-            val store = ViewModelStore()
-            val viewModel = viewModelFor(gemini.id, gemini, learning = learning).also { store.put("card", it) }
+            val viewModel = viewModelFor(gemini.id, gemini, learning = learning)
 
             viewModel.onNoteChange("Tuż przed wyjściem")
-            store.clear()
+            // Zamknięcie karty: ViewModelStore woła onCleared.
+            viewModels.clear()
             // Zapis idzie w zakresie aplikacji (tu: testu), już po zamknięciu karty.
             runCurrent()
 

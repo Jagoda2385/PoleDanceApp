@@ -77,7 +77,8 @@ class MineViewModelTest {
             clock.now += 1.minutes
             learning.setStatus(cupid.id, WANT)
 
-            val state = viewModel.state.first { !it.isLoading && it.counts[LEARNING] == 2 }
+            // Czekamy na stan po ostatniej zmianie: wcześniejsze stany pośrednie też bywają emitowane.
+            val state = viewModel.state.first { it.counts[LEARNING] == 2 && it.counts[WANT] == 1 }
 
             assertEquals(LEARNING, state.selected)
             assertEquals(listOf("climb", "gemini"), state.elements.map { it.id.value })
