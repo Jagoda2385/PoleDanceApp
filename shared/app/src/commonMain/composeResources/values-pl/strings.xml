@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_menu">Główne menu</string>
+    <string name="tab_catalog">Katalog</string>
+    <string name="tab_lesson_plans">Konspekty</string>
+    <string name="tab_mine">Moje</string>
+    <string name="coming_soon">Wkrótce</string>
+    <string name="lesson_plans_soon">Tu zaplanujesz zajęcia i własne treningi.</string>
+    <string name="mine_soon">Tu znajdziesz statusy nauki, listy i własne elementy.</string>
+</resources>

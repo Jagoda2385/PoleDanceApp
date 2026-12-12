@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_menu">Main menu</string>
+    <string name="tab_catalog">Catalog</string>
+    <string name="tab_lesson_plans">Lesson plans</string>
+    <string name="tab_mine">Mine</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="lesson_plans_soon">Plan your classes and your own training here.</string>
+    <string name="mine_soon">Your learning statuses, lists and custom elements will live here.</string>
+</resources>

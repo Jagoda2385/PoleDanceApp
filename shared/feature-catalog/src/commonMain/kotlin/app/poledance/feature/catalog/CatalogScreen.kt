@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.poledance.data.catalog.CatalogFilter
@@ -95,6 +96,7 @@ fun CatalogRoute(
     onSearchClick: () -> Unit,
     onElementClick: (ElementId) -> Unit,
     modifier: Modifier = Modifier,
+    bottomOverlay: Dp = 0.dp,
 ) {
     val state by viewModel.state.collectAsState()
     CatalogScreen(
@@ -105,6 +107,7 @@ fun CatalogRoute(
         onSearchClick = onSearchClick,
         onElementClick = onElementClick,
         modifier = modifier,
+        bottomOverlay = bottomOverlay,
     )
 }
 
@@ -117,6 +120,7 @@ fun CatalogScreen(
     onSearchClick: () -> Unit,
     onElementClick: (ElementId) -> Unit,
     modifier: Modifier = Modifier,
+    bottomOverlay: Dp = 0.dp,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     LazyColumn(
@@ -126,7 +130,8 @@ fun CatalogScreen(
                 start = 22.dp,
                 end = 22.dp,
                 top = insets.calculateTopPadding() + 16.dp,
-                bottom = insets.calculateBottomPadding() + 22.dp,
+                // bottomOverlay: miejsce na to, co leży nad listą u dołu (dolne menu), żeby nie zasłaniało ostatniego wiersza.
+                bottom = insets.calculateBottomPadding() + 22.dp + bottomOverlay,
             ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

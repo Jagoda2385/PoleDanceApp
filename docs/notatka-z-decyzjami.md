@@ -1,6 +1,6 @@
 # Aplikacja Pole Dance — notatka z decyzjami
 
-6 grudnia 2026, aktualizacja 7 grudnia 2026 · Jagoda
+6 grudnia 2026, aktualizacja 9 grudnia 2026 · Jagoda
 
 Słownik pojęć: [GLOSSARY.md](../GLOSSARY.md). Zapisy decyzji architektonicznych: [docs/adr/](adr/).
 
@@ -25,9 +25,6 @@ Aplikacji do pole dance jest kilkanaście, ale żadna z przejrzanych nie ma pols
 
 | Aplikacja | Co oferuje | Model | Wniosek dla nas |
 |---|---|---|---|
-| 7.12.2026 | Ekran Start z makiety: tymczasowa nazwa „Pole Dance”, „Zaczynamy” prowadzi do katalogu i usuwa Start ze stosu; flaga zapisywana po kliknięciu i odczytywana przed pierwszym ekranem; jeden `Settings` (DataStore) na plik ustawień dla filtrów i flagi; tło gradientami zamiast `blur`; kursywa Cormorant 600 | Nazwa aplikacji wciąż do wyboru; ekran główny to późniejszy kawałek; zamknięcie aplikacji na Start nie gubi powitania; DataStore pozwala na jedną instancję na plik; `blur` od Androida 12, a minimum to 8 |
-| 7.12.2026 | Czcionki z makiet: statyczne TTF jako zasoby Compose w nowym module `shared/designsystem` (tam też motyw); DM Sans bez zmian, Cormorant Garamond przycięty `pyftsubset` do alfabetu łacińskiego bez hintingu (z ok. 1 MB do ok. 90 KB na plik); DM Sans domyślny w typografii, Cormorant przez `PoleDanceTheme.displayFont`; bez kursywy; test, że każdy plik czcionki jest w zasobach | Działa offline na obu platformach, bez osi fontu zmiennego; ok. 0,4 MB zamiast 2,3 MB; ekrany z kolejnych modułów biorą motyw z jednego miejsca; licencja OFL bez zastrzeżonej nazwy pozwala przyciąć plik |
-| 7.12.2026 | Zapamiętanie filtrów katalogu w DataStore Preferences (plik `settings.preferences_pb`), zapis przy każdej zmianie, odczyt przed pierwszym wczytaniem listy; wybór użytkowniczki wygrywa ze spóźnionym odczytem; bez zapamiętywania zakładki w Szukaj | DataStore działa w KMP na Androidzie i iOS; trzy pola nie potrzebują tabeli w bazie; ten sam plik przyda się na inne ustawienia |
 | Acrobacy | Własna lista ruchów ze statusami (To-Do, In Progress, Achieved), sesje treningowe, dziennik, obserwowanie znajomych, biblioteka tworzona przez użytkowników | Darmowa + subskrypcja (6,99 USD/mies., 52,99 USD/rok) | Najbliższy konkurent w śledzeniu postępów. Model „zgłoś figurę lub poprawkę” to wzór dla naszego katalogu |
 | That Pole App | 250+ figur, wyszukiwanie po nazwie, trudności i umiejętnościach (np. rozciągnięcie), zdjęcia i filmy static/spin, listy, kolekcje tematyczne pod zajęcia | Freemium | Filtry po wymaganiach warto przejąć |
 | Pole Moves App | Katalog, ulubione, postępy, własne listy, posty z Instagrama przy figurach, statystyki, udostępnianie list kursantkom | Darmowa | Linki do Instagrama zamiast własnych filmów to tani sposób na wideo |
@@ -151,17 +148,17 @@ Całość powstaje w Kotlinie: aplikacja w Kotlin Multiplatform na Androida i iO
 
 Do ustalenia przed startem kodowania lub w pierwszych tygodniach:
 
-- [ ] Nazwa aplikacji: angielska i „aesthetic”. Krótka lista: Spinelle, Poléa, Polerina, Spinerina, Fouetté. Odpadły: PoLekcja, PoleAtlas, PoleLingo, PoleNotes, Spin & Static, Spinella (już istnieje) i wszystko od „Gemini” (nazwa AI Google). Przed wyborem: sprawdzić sklepy, domenę i bazy znaków towarowych (EUIPO, UPRP)
+- [ ] Nazwa aplikacji: angielska i „aesthetic”. Krótka lista: Spinelle, Poléa, Polerina, Spinerina, Fouetté. Odpadły: PoLekcja, PoleAtlas, PoleLingo, PoleNotes, Spin & Static, Spinella (już istnieje) i wszystko od „Gemini” (nazwa AI Google). Przed wyborem: sprawdzić sklepy, domenę i bazy znaków towarowych (EUIPO, UPRP). Termin: koniec grudnia 2026
 - [x] Konta i dane w chmurze: najpierw telefon, chmura jako kopia; konta jako pierwsza rzecz po MVP
 - [x] Baza w telefonie: SQLDelight
 - [x] Katalog w telefonie: kopia wbudowana plus pobieranie zmian
 - [x] Brak tłumaczenia EN: nazwa EN lub PL, opis PL z informacją
 - [x] Import JSON: scalanie, wygrywa nowsza zmiana
 - [x] Panel admina: logowanie przez Google, szkic i publikacja
-- [x] Kolejność: kawałek 1 aplikacja z wbudowanym katalogiem, kawałek 2 backend i panel admina
-- [ ] Sprawdzić, ile kursantek ma Androida (testy w Google Play wymagają co najmniej 12 osób)
-- [ ] Polityka prywatności do obu sklepów
-- [ ] Konto Google Cloud z alertem budżetowym
+- [x] Kolejność: kawałek 1 aplikacja z wbudowanym katalogiem, potem kawałki 3–6 (statusy, konspekty, własne elementy, listy), backend i panel admina w marcu
+- [ ] Sprawdzić, ile kursantek ma Androida (testy w Google Play wymagają co najmniej 12 osób); ankieta w grupach w tygodniu od 9.12
+- [ ] Polityka prywatności do obu sklepów: styczeń, na GitHub Pages
+- [ ] Konto Google Cloud z alertem budżetowym: marzec, ze startem backendu
 - [x] Makiety głównych ekranów w jasnym, minimalistycznym stylu ([makiety/](../makiety/README.md))
 - [x] Słownik domeny ([GLOSSARY.md](../GLOSSARY.md))
 - [x] Liczba figur na start: 50
@@ -177,6 +174,12 @@ Do ustalenia przed startem kodowania lub w pierwszych tygodniach:
 
 | Data | Decyzja | Uzasadnienie |
 |---|---|---|
+| 9.12.2026 | Plan do testów: kawałek 1 zamyka dolne menu (Konspekty i Moje prowadzą do ekranu „Wkrótce”) i rewizja 2 katalogu z 10 prawdziwymi elementami (6 figur, 2 tricki, przejście Fireman spin → Front hook spin, „Combo spinów”); pozostałe figury dochodzą kolejnymi rewizjami, partiami po 5 | Kryteria kawałka 1 spełnione w całości; prawdziwa treść zamiast „(do uzupełnienia)” w pierwszym kontakcie z aplikacją |
+| 9.12.2026 | Nowa kolejność kawałków: 3 Status nauki i notatka (`user.db`), 4 Konspekty w wersji minimalnej, 5 Własne elementy, 6 Listy z Profilem i podpowiedziami z makiety `Pierwsze`, a dopiero potem 2 backend i panel admina (marzec). Eksport i import konspektów odpadają pierwsze, jeśli zabraknie czasu. Każdy kawałek zaczyna się od zaakceptowanej specyfikacji | Testerki w lutym potrzebują rzeczy do robienia, nie tylko katalogu do czytania; treść i tak trafia do aplikacji przez `catalog.json`; backend nic nie daje testerkom przed kontami w wersji 2 |
+| 9.12.2026 | Harmonogram publikacji: nazwa aplikacji do końca grudnia (przed pierwszym wysłaniem do Google Play, bo `applicationId` jest potem stały); w styczniu konto Google Play, wydania na ścieżkę testów wewnętrznych z CI i polityka prywatności na GitHub Pages; pod koniec stycznia Apple Developer i TestFlight; testy na obu platformach od początku lutego; konto Google Cloud dopiero w marcu, ze startem backendu | Większość kursantek ma iPhone'a, więc same testy w Play nie wystarczą; za Apple płaci się dopiero, gdy jest co testować; konto z kartą nie leży bez użytku |
+| 7.12.2026 | Ekran Start z makiety: tymczasowa nazwa „Pole Dance”, „Zaczynamy” prowadzi do katalogu i usuwa Start ze stosu; flaga zapisywana po kliknięciu i odczytywana przed pierwszym ekranem; jeden `Settings` (DataStore) na plik ustawień dla filtrów i flagi; tło gradientami zamiast `blur`; kursywa Cormorant 600 | Nazwa aplikacji wciąż do wyboru; ekran główny to późniejszy kawałek; zamknięcie aplikacji na Start nie gubi powitania; DataStore pozwala na jedną instancję na plik; `blur` od Androida 12, a minimum to 8 |
+| 7.12.2026 | Czcionki z makiet: statyczne TTF jako zasoby Compose w nowym module `shared/designsystem` (tam też motyw); DM Sans bez zmian, Cormorant Garamond przycięty `pyftsubset` do alfabetu łacińskiego bez hintingu (z ok. 1 MB do ok. 90 KB na plik); DM Sans domyślny w typografii, Cormorant przez `PoleDanceTheme.displayFont`; bez kursywy; test, że każdy plik czcionki jest w zasobach | Działa offline na obu platformach, bez osi fontu zmiennego; ok. 0,4 MB zamiast 2,3 MB; ekrany z kolejnych modułów biorą motyw z jednego miejsca; licencja OFL bez zastrzeżonej nazwy pozwala przyciąć plik |
+| 7.12.2026 | Zapamiętanie filtrów katalogu w DataStore Preferences (plik `settings.preferences_pb`), zapis przy każdej zmianie, odczyt przed pierwszym wczytaniem listy; wybór użytkowniczki wygrywa ze spóźnionym odczytem; bez zapamiętywania zakładki w Szukaj | DataStore działa w KMP na Androidzie i iOS; trzy pola nie potrzebują tabeli w bazie; ten sam plik przyda się na inne ustawienia |
 | 7.12.2026 | Karty elementów: treść w kolumnie `body` (format `catalog.json`), schemat bazy w wersji 3; jeden wpis nawigacji `Screen.Element(id)` z linkami między kartami; poziom jako liczba; bez Statusu nauki, notatki i dodawania do list (późniejsze kawałki) | Treść kart jest tylko do odczytu i zawsze w całości; ten sam parser co dla pliku katalogu; słownik nie definiuje nazw poziomów |
 | 7.12.2026 | `catalog.db` bez migracji: po zmianie wersji schematu baza jest tworzona od nowa i wczytuje wbudowany katalog; test-strażnik wymusza podniesienie wersji przy zmianie `.sq`. `user.db` dostanie prawdziwe migracje (uzupełnienie ADR 0003) | Baza katalogu to kopia, którą zawsze można odtworzyć, więc migracje byłyby pracą bez korzyści; dane użytkowniczki muszą przetrwać każdą aktualizację |
 | 7.12.2026 | Ekran Szukaj i nawigacja: Navigation 3 (1.2.0) ze stosem ekranów w naszym kodzie; wyniki przy każdej literze bez opóźnienia; grupy według Rodzaju i „Combo z …” w `SearchViewModel`; tabela `combo_step` i `combosWith`; test UI Compose na JVM | Aktualny standard Google dla Compose, działa na Androidzie i iOS; baza lokalna jest szybka; kroki combo to relacja niezależna od przechowywania treści kart |
