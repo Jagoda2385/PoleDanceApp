@@ -108,6 +108,26 @@ class CatalogRepository(
                 ?.let(::decodeElement)
         }
 
+    /**
+     * Krótkie opisy elementów o podanych [ids], w tej samej kolejności. Elementy, których nie ma
+     * w katalogu (np. wycofane w nowej Rewizji katalogu), są pominięte: tak ekran Moje łączy
+     * statusy z user.db z katalogiem bez łączenia baz w SQL.
+     */
+    suspend fun summaries(ids: List<ElementId>): List<ElementSummary> =
+        withContext(Dispatchers.IO) {
+            // Partie, bo starsze SQLite przyjmują najwyżej 999 parametrów w jednym zapytaniu.
+            val found =
+                ids
+                    .distinct()
+                    .chunked(500)
+                    .flatMap { chunk -> database.elementQueries.withIds(chunk.map { it.value }).executeAsList() }
+                    .associate {
+                        it.id to
+                            summary(it.id, it.kind, it.level, it.pole_static, it.pole_spin, it.name_pl, it.name_en)
+                    }
+            ids.mapNotNull { found[it.value] }
+        }
+
     /** Combo, które mają element w Krokach: każde raz, alfabetycznie w języku interfejsu. */
     suspend fun combosWith(
         elementId: ElementId,

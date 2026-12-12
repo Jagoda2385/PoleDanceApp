@@ -67,20 +67,15 @@ import app.poledance.feature.catalog.resources.catalog_title
 import app.poledance.feature.catalog.resources.element_count
 import app.poledance.feature.catalog.resources.empty_for_filters
 import app.poledance.feature.catalog.resources.kind_all
-import app.poledance.feature.catalog.resources.kind_combo
 import app.poledance.feature.catalog.resources.kind_combos
 import app.poledance.feature.catalog.resources.kind_exercise
 import app.poledance.feature.catalog.resources.kind_filter_label
-import app.poledance.feature.catalog.resources.kind_move
 import app.poledance.feature.catalog.resources.kind_moves
-import app.poledance.feature.catalog.resources.kind_transition
 import app.poledance.feature.catalog.resources.kind_transitions
-import app.poledance.feature.catalog.resources.kind_trick
 import app.poledance.feature.catalog.resources.kind_tricks
 import app.poledance.feature.catalog.resources.level_all
 import app.poledance.feature.catalog.resources.level_filter
 import app.poledance.feature.catalog.resources.level_filter_selected
-import app.poledance.feature.catalog.resources.level_of_six
 import app.poledance.feature.catalog.resources.other_name
 import app.poledance.feature.catalog.resources.pole_spin
 import app.poledance.feature.catalog.resources.pole_static
@@ -335,88 +330,6 @@ private fun Pill(
     ) { content(if (selected) colors.inverseOnSurface else colors.onSurface) }
 }
 
-/** Wiersz elementu na liście; [matchedAlias] pokazuje „Inna nazwa: …” w wynikach wyszukiwania. */
-@Composable
-internal fun ElementRow(
-    element: ElementSummary,
-    onClick: () -> Unit,
-    matchedAlias: String? = null,
-) {
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(22.dp)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            // Co najmniej 64 dp jak w makiecie; wiersz z „Inna nazwa” ma trzy linijki i rośnie.
-            .heightIn(min = 64.dp)
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.dp, colors.outlineVariant, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Thumbnail(element.kind)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                element.name.inLanguage(LocalLocale.current.language),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (matchedAlias != null) {
-                Text(
-                    stringResource(Res.string.other_name, matchedAlias),
-                    fontSize = 12.sp,
-                    color = colors.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Text(stringResource(element.kind.label()), fontSize = 12.sp, color = colors.onSurfaceVariant, maxLines = 1)
-        }
-        Text(stringResource(Res.string.level_of_six, element.level), fontSize = 12.sp, color = colors.onSurfaceVariant)
-        Spacer(Modifier.width(12.dp))
-        Icon(CatalogIcons.Chevron, contentDescription = null, tint = colors.onSurface, modifier = Modifier.size(18.dp))
-    }
-}
-
-/** Miejsce na zdjęcie figury i tricku; combo i przejście mają ikonę zamiast zdjęcia. */
-@Composable
-private fun Thumbnail(kind: Kind) {
-    val icon: ImageVector? =
-        when (kind) {
-            Kind.COMBO -> CatalogIcons.Combo
-            Kind.TRANSITION -> CatalogIcons.Transition
-            else -> null
-        }
-    val shape = RoundedCornerShape(16.dp)
-    Box(
-        Modifier
-            .size(48.dp)
-            .clip(shape)
-            .background(
-                if (icon == null) {
-                    Brush.linearGradient(listOf(Color(0xFFE4AFB9), Color(0xFFF4DCE0)))
-                } else {
-                    Brush.linearGradient(listOf(Color(0xBFFFFFFF), Color(0xBFFFFFFF)))
-                },
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (icon != null) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-    }
-}
-
 @Composable
 private fun EmptyForFilters() {
     val dashColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
@@ -439,12 +352,3 @@ private fun EmptyForFilters() {
         )
     }
 }
-
-internal fun Kind.label(): StringResource =
-    when (this) {
-        Kind.MOVE -> Res.string.kind_move
-        Kind.TRICK -> Res.string.kind_trick
-        Kind.TRANSITION -> Res.string.kind_transition
-        Kind.COMBO -> Res.string.kind_combo
-        Kind.EXERCISE -> Res.string.kind_exercise
-    }

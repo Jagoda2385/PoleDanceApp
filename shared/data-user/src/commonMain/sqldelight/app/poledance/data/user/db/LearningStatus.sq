@@ -1,0 +1,34 @@
+-- Status nauki: jeden na element, więc kluczem jest id elementu, nie UUID (uzupełnienie ADR 0003).
+-- Zdjęcie statusu jest miękkie (deleted_at), żeby synchronizacja w wersji 2 przeniosła i to.
+-- Bez klucza obcego: elementy są w innej bazie (catalog.db).
+CREATE TABLE learning_status (
+    element_id TEXT NOT NULL PRIMARY KEY,
+    status TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+statusOf:
+SELECT status FROM learning_status WHERE element_id = ? AND deleted_at IS NULL;
+
+active:
+SELECT element_id, status, updated_at
+FROM learning_status
+WHERE deleted_at IS NULL
+ORDER BY updated_at DESC, element_id;
+
+-- Bez UPSERT: SQLite w Androidzie 8 (minSdk 26) to 3.18, a ON CONFLICT DO UPDATE jest od 3.24.
+insertIfMissing:
+INSERT OR IGNORE INTO learning_status(element_id, status, created_at, updated_at, deleted_at)
+VALUES (:elementId, :status, :now, :now, NULL);
+
+setStatus:
+UPDATE learning_status
+SET status = :status, updated_at = :now, deleted_at = NULL
+WHERE element_id = :elementId;
+
+clearStatus:
+UPDATE learning_status
+SET deleted_at = :now, updated_at = :now
+WHERE element_id = :elementId AND deleted_at IS NULL;

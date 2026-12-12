@@ -42,12 +42,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.poledance.data.catalog.ElementSummary
+import app.poledance.designsystem.PoleDanceIcons
 import app.poledance.designsystem.PoleDanceTheme
+import app.poledance.designsystem.kindName
+import app.poledance.designsystem.levelText
 import app.poledance.domain.Combo
 import app.poledance.domain.Element
 import app.poledance.domain.ElementId
 import app.poledance.domain.Kind
+import app.poledance.domain.LearningStatus
 import app.poledance.domain.LocalizedText
 import app.poledance.domain.Move
 import app.poledance.domain.Pole
@@ -67,7 +73,6 @@ import app.poledance.feature.catalog.resources.from_element
 import app.poledance.feature.catalog.resources.how_to_do_it
 import app.poledance.feature.catalog.resources.how_to_get_in
 import app.poledance.feature.catalog.resources.how_to_transition
-import app.poledance.feature.catalog.resources.level_of_six
 import app.poledance.feature.catalog.resources.other_names
 import app.poledance.feature.catalog.resources.pole_spin
 import app.poledance.feature.catalog.resources.pole_static
@@ -93,14 +98,27 @@ fun ElementRoute(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsState()
-    ElementScreen(state = state, onBack = onBack, onElementClick = onElementClick, modifier = modifier)
+    // Aplikacja w tle (albo karta zasłonięta): notatka zapisuje się od razu, bez czekania na przerwę w pisaniu.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.saveNoteNow() }
+    ElementScreen(
+        state = state,
+        note = viewModel.note,
+        onBack = onBack,
+        onElementClick = onElementClick,
+        onStatusClick = viewModel::onStatusClick,
+        onNoteChange = viewModel::onNoteChange,
+        modifier = modifier,
+    )
 }
 
 @Composable
 fun ElementScreen(
     state: ElementUiState,
+    note: String,
     onBack: () -> Unit,
     onElementClick: (ElementId) -> Unit,
+    onStatusClick: (LearningStatus) -> Unit,
+    onNoteChange: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
@@ -126,9 +144,19 @@ fun ElementScreen(
             }
         }
         when (state) {
-            ElementUiState.Loading -> Unit
-            ElementUiState.NotFound -> item { Muted(stringResource(Res.string.element_not_found)) }
-            is ElementUiState.Loaded -> card(state, language, onElementClick)
+            ElementUiState.Loading -> {
+                Unit
+            }
+
+            ElementUiState.NotFound -> {
+                item { Muted(stringResource(Res.string.element_not_found)) }
+            }
+
+            is ElementUiState.Loaded -> {
+                card(state, language, onElementClick, onStatusClick)
+                // Na końcu każdej karty, jak w makiecie Figura.
+                item(key = "note") { NoteField(note, onNoteChange) }
+            }
         }
     }
 }
@@ -137,10 +165,13 @@ private fun LazyListScope.card(
     state: ElementUiState.Loaded,
     language: String,
     onElementClick: (ElementId) -> Unit,
+    onStatusClick: (LearningStatus) -> Unit,
 ) {
     val element = state.element
     if (element !is Combo) item { PhotoPlaceholder() }
     item { Header(element, language) }
+    // Pod „Zobacz film”, jak w makiecie Figura.
+    item(key = "status") { StatusToggle(state.status, onStatusClick) }
     // Kryterium 18: tekst bez tłumaczenia jest po polsku, z informacją o tym.
     if (element.cardTexts().any { it.en == null } && language != "pl") {
         item { Muted(stringResource(Res.string.description_in_polish)) }
@@ -235,9 +266,9 @@ private fun Header(
         Text(
             stringResource(
                 Res.string.card_meta,
-                stringResource(element.kind.label()),
+                kindName(element.kind),
                 stringResource(poleLabel(element.poles)),
-                stringResource(Res.string.level_of_six, element.level),
+                levelText(element.level),
             ),
             fontSize = 13.sp,
             color = colors.onSurfaceVariant,
@@ -432,13 +463,13 @@ private fun Sequence(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        stringResource(step.kind.label()),
+                        kindName(step.kind),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(step.name.inLanguage(language), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Icon(CatalogIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(PoleDanceIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
     }
@@ -466,7 +497,7 @@ private fun LinkRow(
             Text(label, fontSize = 12.sp, color = colors.onSurfaceVariant)
             Text(name, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
-        Icon(CatalogIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(PoleDanceIcons.Chevron, contentDescription = null, modifier = Modifier.size(18.dp))
     }
 }
 

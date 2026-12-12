@@ -16,7 +16,7 @@ kotlin {
             }
         }
         minSdk = libs.versions.android.minSdk.get().toInt()
-        // Compose resources (fonts) need Android resources in the KMP library plugin.
+        // Compose resources (fonts, strings) need Android resources in the KMP library plugin.
         androidResources { enable = true }
     }
     // JVM target only for fast tests of the packaged fonts (also run on iOS).
@@ -28,6 +28,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            // api: ElementRow takes domain types (Kind, LocalizedText).
+            api(projects.shared.domain)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)

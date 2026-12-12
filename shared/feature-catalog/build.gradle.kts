@@ -32,6 +32,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.shared.domain)
             api(projects.shared.dataCatalog)
+            api(projects.shared.dataUser)
             implementation(projects.shared.designsystem)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -39,6 +40,7 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.components.resources)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.androidx.datastore.preferences.core)
         }
         commonTest.dependencies {

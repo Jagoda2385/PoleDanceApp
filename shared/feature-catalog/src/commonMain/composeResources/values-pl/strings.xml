@@ -13,17 +13,12 @@
     <string name="kind_tricks">Tricki</string>
     <string name="kind_combos">Combo</string>
     <string name="kind_transitions">Przejścia</string>
-    <string name="kind_move">Figura</string>
-    <string name="kind_trick">Trick</string>
-    <string name="kind_transition">Przejście</string>
-    <string name="kind_combo">Combo</string>
     <string name="kind_exercise">Ćwiczenie</string>
     <string name="pole_static">Static</string>
     <string name="pole_spin">Spin</string>
     <string name="level_filter">Poziom</string>
     <string name="level_filter_selected">Poziom %1$d</string>
     <string name="level_all">Wszystkie poziomy</string>
-    <string name="level_of_six">Poziom %1$d/6</string>
     <string name="empty_for_filters">Nic tu nie ma dla tych filtrów.</string>
     <string name="search_hint">Szukaj w katalogu</string>
     <string name="search_placeholder">Gemini, Fonji, Fireman spin…</string>
@@ -60,4 +55,8 @@
     <string name="start_tagline">Twoja mapa figur\npole dance</string>
     <string name="start_button">Zaczynamy</string>
     <string name="start_footer">Bez zakładania konta · działa offline</string>
+    <string name="your_status">Twój status</string>
+    <string name="your_note">Twoja notatka</string>
+    <string name="note_placeholder">Np. na lewą stronę wychodzi mi lepiej</string>
+    <string name="note_counter">%1$d/%2$d</string>
 </resources>

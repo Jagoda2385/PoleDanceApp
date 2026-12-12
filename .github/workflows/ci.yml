@@ -24,6 +24,8 @@ jobs:
         run: ./gradlew ktlintCheck
       - name: Unit tests (JVM)
         run: ./gradlew jvmTest
+      - name: Verify user.db migrations
+        run: ./gradlew verifySqlDelightMigration
       - name: Build Android app
         run: ./gradlew :androidApp:assembleDebug
 

@@ -11,6 +11,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val app = application as PoleDanceApplication
-        setContent { App(app.catalogRepository, app.catalogFilterStore, app.startStore) }
+        setContent {
+            App(app.catalogRepository, app.learningRepository, app.catalogFilterStore, app.startStore, app.appScope)
+        }
     }
 }

@@ -14,7 +14,10 @@ Aplikacja mobilna (Android i iOS) dla społeczności pole dance: katalog figur z
 |---|---|
 | `shared/domain` | Model domeny, czysty Kotlin |
 | `shared/data-catalog` | Baza katalogu (SQLDelight), wczytywanie katalogu |
-| `shared/feature-catalog` | Ekrany katalogu (Compose Multiplatform) |
+| `shared/data-user` | Baza danych użytkowniczki `user.db` (SQLDelight, migracje sprawdzane w CI): Status nauki i notatki |
+| `shared/designsystem` | Motyw, czcionki i wspólne elementy interfejsu (np. wiersz elementu) |
+| `shared/feature-catalog` | Ekrany katalogu i karty elementu ze Statusem nauki i notatką (Compose Multiplatform) |
+| `shared/feature-mine` | Zakładka Moje: elementy według Statusu nauki |
 | `shared/app` | Składa funkcje w aplikację; framework `Shared` dla iOS |
 | `androidApp` | Aplikacja na Androida |
 | `iosApp` | Aplikacja na iOS (projekt Xcode) |
@@ -25,6 +28,7 @@ Wymagania: JDK 25, Android SDK (platforma 37.2 pobiera się sama przy pierwszym 
 
 ```sh
 ./gradlew ktlintCheck jvmTest              # lint i szybkie testy
+./gradlew verifySqlDelightMigration       # migracje user.db prowadzą do aktualnego schematu
 ./gradlew :androidApp:assembleDebug        # aplikacja na Androida
 ./gradlew iosSimulatorArm64Test            # testy na symulatorze iOS
 open iosApp/iosApp.xcodeproj               # aplikacja na iOS: uruchom w Xcode
